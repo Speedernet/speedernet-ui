@@ -8,6 +8,8 @@ import {
   ElementRef,
   EnvironmentInjector,
   Injectable,
+  InjectionToken,
+  type Provider,
   ViewEncapsulation,
   createComponent,
   inject,
@@ -27,6 +29,22 @@ export interface SpeedToastOptions {
   action?: string;
   /** Display time in milliseconds; defaults to 5 s, or 10 s with an action. */
   duration?: number;
+}
+
+/** Application-wide toast settings, given with `provideSpeedToasts`. */
+export interface SpeedToastConfig {
+  /** From tablet, toasts take the whole width of the screen, minus its side margins. */
+  fullWidth?: boolean;
+}
+
+export const SPEED_TOAST_CONFIG = new InjectionToken<SpeedToastConfig>('SPEED_TOAST_CONFIG', {
+  providedIn: 'root',
+  factory: () => ({}),
+});
+
+/** Sets the toasts of the whole application: `provideSpeedToasts({ fullWidth: true })`. */
+export function provideSpeedToasts(config: SpeedToastConfig): Provider {
+  return { provide: SPEED_TOAST_CONFIG, useValue: config };
 }
 
 export interface SpeedToastRef {
@@ -103,7 +121,7 @@ let nextId = 0;
     </div>
   `,
   styleUrl: './toast.scss',
-  host: { class: 'speed-toaster' },
+  host: { class: 'speed-toaster', '[class.speed-toaster-full-width]': 'fullWidth' },
 })
 export class SpeedToaster {
   protected readonly closeIcon = LucideX.icon;
@@ -111,6 +129,7 @@ export class SpeedToaster {
   protected readonly toasts = signal<Toast[]>([]);
   // Only the latest message, in a new element each time so that a repeated message is announced.
   protected readonly announced = signal<Toast[]>([]);
+  protected readonly fullWidth = !!inject(SPEED_TOAST_CONFIG).fullWidth;
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private hovered = false;

@@ -33,3 +33,22 @@ test('toast disables its animation under prefers-reduced-motion', () => {
     /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.speed-toast\s*\{\s*animation: none/,
   );
 });
+
+test('toast is 760px wide at most from tablet, overridable with --speed-toast-max-width', () => {
+  assert.match(
+    css,
+    /@media \(min-width: 600px\)\s*\{\s*\.speed-toast\s*\{\s*max-width: var\(--speed-toast-max-width, 760px\)/,
+  );
+});
+
+test('full-width toaster stretches its toasts from tablet, keeping its side margins', () => {
+  assert.match(
+    css,
+    /@media \(min-width: 600px\)\s*\{[^@]*\.speed-toaster-full-width \.speed-toast-stack\s*\{\s*align-items: stretch/,
+  );
+  assert.match(
+    css,
+    /@media \(min-width: 600px\)\s*\{[^@]*\.speed-toaster-full-width \.speed-toast\s*\{\s*max-width: none/,
+  );
+  assert.match(css, /\.speed-toaster\s*\{[^}]*right: var\(--space-3\);[^}]*left: var\(--space-3\)/);
+});

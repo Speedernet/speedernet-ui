@@ -154,6 +154,15 @@ describe('SpeedConfirmDialog', () => {
     expect(fixture.componentInstance.cancelled).toBe(1);
   });
 
+  it('keeps a 480px max width that the element can override', () => {
+    const { root } = setup();
+    const element = root.querySelector('speed-confirm-dialog') as HTMLElement;
+    const maxWidth = () => getComputedStyle(element).getPropertyValue('--speed-dialog-max-width');
+    expect(maxWidth().trim()).toBe('480px');
+    element.style.setProperty('--speed-dialog-max-width', '560px');
+    expect(maxWidth().trim()).toBe('560px');
+  });
+
   it('honors a custom cancel label', () => {
     const fixture = TestBed.createComponent(SpeedConfirmDialog);
     fixture.componentRef.setInput('title', 'T');

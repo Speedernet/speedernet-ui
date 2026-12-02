@@ -83,3 +83,14 @@ test('emits the global classes and native field rules', () => {
   assert.match(css, /accent-color: var\(--color-text\)/);
   assert.ok(css.includes('@media (min-width: 960px)'));
 });
+
+test('container is 1200px wide at most by default, overridable with --speed-container-max-width', () => {
+  assert.match(
+    css,
+    /\.speed-container\s*\{[^}]*max-width: var\(--speed-container-max-width, 1200px\)/,
+  );
+});
+
+test('.speed-container-wide removes the container limit, on itself or its descendants', () => {
+  assert.match(css, /\.speed-container-wide\s*\{\s*--speed-container-max-width: none;\s*\}/);
+});

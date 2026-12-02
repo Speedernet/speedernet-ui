@@ -31,3 +31,11 @@ test('dialog disables its opening animation under prefers-reduced-motion', () =>
     /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.speed-dialog\[open\]\s*\{\s*animation: none/,
   );
 });
+
+test('dialog is 640px wide at most by default, overridable with --speed-dialog-max-width', () => {
+  assert.match(css, /\.speed-dialog\s*\{[^}]*max-width: var\(--speed-dialog-max-width, 640px\)/);
+});
+
+test('dialog stays full width on phone, minus its side margins', () => {
+  assert.match(css, /\.speed-dialog\s*\{[^}]*width: calc\(100% - 2 \* var\(--space-3\)\)/);
+});
