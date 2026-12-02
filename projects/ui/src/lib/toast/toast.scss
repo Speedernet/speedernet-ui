@@ -1,7 +1,8 @@
 @use '@speedernet/ui/styles/breakpoints' as bp;
 
 // Toasts: dark pills stacked at the bottom of the screen, full width on phone, centred from
-// tablet. The stack lets clicks through between toasts.
+// tablet. The stack lets clicks through between toasts. `--speed-toast-max-width` caps a toast's
+// width from tablet; `provideSpeedToasts({ fullWidth: true })` stretches toasts across the stack.
 .speed-toaster {
   position: fixed;
   right: var(--space-3);
@@ -31,6 +32,10 @@
 
   @include bp.from(tablet) {
     align-items: center;
+
+    .speed-toaster-full-width & {
+      align-items: stretch;
+    }
   }
 }
 
@@ -52,7 +57,11 @@
   animation: speed-toast-in 0.2s ease-out;
 
   @include bp.from(tablet) {
-    max-width: 760px;
+    max-width: var(--speed-toast-max-width, 760px);
+
+    .speed-toaster-full-width & {
+      max-width: none;
+    }
   }
 
   > .speed-badge {

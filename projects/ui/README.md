@@ -90,6 +90,57 @@ Each native control (`speedControl`) sits in a single component that draws its l
 </main>
 ```
 
+### Widths
+
+Three CSS variables set widths without overriding the library styles. Set them on `:root` for the whole application, or on an element for that element and its descendants.
+
+| Variable                      | Default  | Sets                                                                  |
+| ----------------------------- | -------- | --------------------------------------------------------------------- |
+| `--speed-dialog-max-width`    | `640px`  | Max width of `speed-dialog` (`speed-confirm-dialog` stays at `480px`) |
+| `--speed-toast-max-width`     | `760px`  | Max width of a toast, from the `tablet` breakpoint                    |
+| `--speed-container-max-width` | `1200px` | Max width of `.speed-container`, the page and header container        |
+
+Dialogs and toasts stay full width on phone, minus their side margins.
+
+**Dialogs**: the default width holds two columns of fields, `speed-select` included. The two-column layout is up to the application, from the `tablet` breakpoint:
+
+```html
+<speed-dialog title="Nouvelle facture" style="--speed-dialog-max-width: 720px">
+  <div class="invoice-form">�</div>
+</speed-dialog>
+```
+
+```scss
+.invoice-form {
+  display: grid;
+  gap: var(--space-3) var(--space-4);
+
+  @include bp.from(tablet) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+```
+
+**Toasts**: to stretch every toast across the screen from the `tablet` breakpoint (the screen's side margins stay), provide the option once:
+
+```ts
+bootstrapApplication(App, { providers: [provideSpeedToasts({ fullWidth: true })] });
+```
+
+**Pages**: `.speed-container` is 1200px wide at most. For the whole application:
+
+```css
+:root {
+  --speed-container-max-width: none;
+}
+```
+
+For one page, add `.speed-container-wide`: on the page's container it widens that page only. On an ancestor shared with `speed-app-header` (for example the application root, depending on the route), it widens the header too, so both stay aligned.
+
+```html
+<main class="speed-container speed-container-wide">�</main>
+```
+
 Default UI texts (for example `Annuler`, `Se déconnecter`) are in French; most can be changed through the component inputs.
 
 ## Changes

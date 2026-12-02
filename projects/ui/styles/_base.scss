@@ -98,13 +98,19 @@ a {
   color: var(--color-text-muted);
 }
 
+// Page width: `--speed-container-max-width` sets it for the whole application. `.speed-container-wide`
+// removes the limit, on a container or on an ancestor (the header's container included).
 .speed-container {
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--speed-container-max-width, 1200px);
   margin-inline: auto;
   padding-inline: var(--space-3);
 
   @include bp.from(desktop) {
     padding-inline: var(--space-5);
   }
+}
+
+.speed-container-wide {
+  --speed-container-max-width: none;
 }

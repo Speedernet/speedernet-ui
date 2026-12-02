@@ -1,6 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { SpeedToastService } from './toast';
+import { SpeedToastService, provideSpeedToasts } from './toast';
 
 describe('SpeedToastService', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -148,5 +148,18 @@ describe('SpeedToastService', () => {
     for (const n of [1, 2, 3, 4]) service.show(`Message ${n}`);
     const messages = toasts().map((t) => t.querySelector('.speed-toast-message')!.textContent);
     expect(messages).toEqual(['Message 2', 'Message 3', 'Message 4']);
+  });
+
+  it('keeps centred toasts by default', () => {
+    const { toaster } = setup();
+    expect(toaster.classList).not.toContain('speed-toaster-full-width');
+  });
+
+  it('stretches toasts across the screen with provideSpeedToasts({ fullWidth: true })', () => {
+    TestBed.configureTestingModule({ providers: [provideSpeedToasts({ fullWidth: true })] });
+    const { service, toaster, render } = setup();
+    service.show('Booking deleted');
+    render();
+    expect(toaster.classList).toContain('speed-toaster-full-width');
   });
 });

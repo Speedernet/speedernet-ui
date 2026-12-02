@@ -1,11 +1,12 @@
 @use '@speedernet/ui/styles/breakpoints' as bp;
 
 // Modal dialog: white card centred over a dimmed page. Long content scrolls inside the body,
-// so the title and the actions stay visible.
+// so the title and the actions stay visible. `--speed-dialog-max-width`, set on `:root` or on a
+// `speed-dialog` element, caps its width; the default leaves room for two columns of fields.
 .speed-dialog {
   box-sizing: border-box;
   width: calc(100% - 2 * var(--space-3));
-  max-width: 480px;
+  max-width: var(--speed-dialog-max-width, 640px);
   max-height: calc(100% - 2 * var(--space-3));
   padding: 0;
   border: none;
