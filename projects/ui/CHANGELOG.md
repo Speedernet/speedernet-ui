@@ -1,5 +1,13 @@
 # @speedernet/ui
 
+## 2.2.0
+
+### Minor Changes
+
+- 07a6162: Toasts can take the whole width of the screen from tablet with `provideSpeedToasts({ fullWidth: true })`, and `--speed-toast-max-width` sets their max width (760px by default, unchanged).
+- 07a6162: `--speed-container-max-width` sets the width of `.speed-container` for the whole application (1200px by default, unchanged), and `.speed-container-wide` removes the limit for one page, or for the page and `speed-app-header` when set on an ancestor of both.
+- 07a6162: `speed-dialog` is now 640px wide at most instead of 480px, enough for two columns of fields, and `--speed-dialog-max-width` sets this width for the whole application (`:root`) or one dialog; `speed-confirm-dialog` keeps 480px, and `:root { --speed-dialog-max-width: 480px; }` brings back the former width everywhere.
+
 ## 2.1.1
 
 ### Patch Changes
