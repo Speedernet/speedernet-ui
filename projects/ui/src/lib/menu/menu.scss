@@ -1,3 +1,5 @@
+@use '@speedernet/ui/styles/density';
+
 // Menu: white panel next to its button, one row per action.
 .speed-menu {
   // Popover in the top layer: fixed to the viewport, placed by the component next to its button.
@@ -26,7 +28,7 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 44px;
+  min-height: var(--speed-item-height);
   padding: 0 var(--space-3);
   border: none;
   border-radius: var(--radius);

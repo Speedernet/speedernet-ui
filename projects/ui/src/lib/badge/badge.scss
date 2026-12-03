@@ -1,15 +1,17 @@
+@use '@speedernet/ui/styles/density';
+
 // Badges: a short word, never colour alone; optional decorative icon.
 .speed-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  min-height: 30px;
-  padding: 0 0.875rem;
+  gap: density.size(0.375rem);
+  min-height: density.size(1.875rem);
+  padding: 0 density.size(0.875rem);
   border: 1px solid var(--tint-neutral-border);
   border-radius: var(--radius-pill);
   background: var(--tint-neutral);
   color: var(--color-text);
-  font-size: 0.75rem;
+  font-size: density.font(0.75rem);
   font-weight: 600;
   white-space: nowrap;
 }

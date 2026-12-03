@@ -1,3 +1,5 @@
+@use '@speedernet/ui/styles/density';
+
 // Screen states: a centred column in a card-like block.
 .speed-loading,
 .speed-empty-state,
@@ -16,7 +18,7 @@
   overflow-wrap: anywhere;
 
   strong {
-    font-size: 1.125rem;
+    font-size: density.font(1.125rem);
     font-weight: 700;
   }
 
@@ -29,8 +31,8 @@
 .speed-state-icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: density.size(3.5rem);
+  height: density.size(3.5rem);
   border-radius: 50%;
   background: var(--tint-neutral);
 }

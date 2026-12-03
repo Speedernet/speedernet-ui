@@ -1,11 +1,13 @@
+@use '@speedernet/ui/styles/density';
+
 // Buttons: one .speed-button-primary per screen, .speed-button-secondary for the other actions.
 .speed-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 48px;
-  padding: 0 1.75rem;
+  min-height: var(--speed-control-height);
+  padding: 0 density.size(1.75rem);
   border: 2px solid var(--color-text);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
@@ -54,7 +56,7 @@
 }
 
 .speed-button-icon {
-  width: 48px;
+  width: var(--speed-control-height);
   padding: 0;
 }
 

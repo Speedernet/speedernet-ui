@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
-import * as sass from 'sass';
+import { compileComponent } from './test-utils.mjs';
 
-const file = fileURLToPath(new URL('../src/lib/file-input/file-input.scss', import.meta.url));
-const css = sass.compile(file).css;
+const css = compileComponent('file-input/file-input.scss');
 
 test('file input uses tokens only, no raw colors', () => {
   assert.doesNotMatch(css, /#[\da-f]{3,8}\b|rgba?\(|oklch\(/i);

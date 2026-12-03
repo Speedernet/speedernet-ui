@@ -1,3 +1,5 @@
+@use '@speedernet/ui/styles/density';
+
 // Form field: label above the control, then hint and error. Control styles live in the global classes.
 .speed-field {
   display: flex;
@@ -12,8 +14,8 @@
 .speed-field-hint {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: density.font(0.875rem);
+  line-height: density.line-height(1.25rem, 0.875rem);
 }
 
 .speed-field-error {
@@ -22,9 +24,9 @@
   gap: var(--space-2);
   margin: 0;
   color: var(--color-text);
-  font-size: 0.875rem;
+  font-size: density.font(0.875rem);
   font-weight: 700;
-  line-height: 1.25rem;
+  line-height: density.line-height(1.25rem, 0.875rem);
 
   svg {
     flex: none;

@@ -13,6 +13,7 @@ export class App {
     { label: 'Fondations', link: '/fondations' },
     { label: 'Composants', link: '/composants' },
     { label: 'Écran type', link: '/ecran-type' },
+    { label: 'Densité', link: '/densite' },
   ];
   protected readonly user: SpeedHeaderUser = { displayName: 'Camille Dupont' };
   protected readonly loggedOut = signal(false);

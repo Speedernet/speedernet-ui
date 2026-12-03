@@ -1,19 +1,21 @@
+@use '@speedernet/ui/styles/density';
+
 // Filter tabs: pills that filter one list; the active pill is dark.
 .speed-filter-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: density.size(0.625rem);
 }
 
 .speed-filter-tab {
-  min-height: 44px;
-  padding: 0 24px;
+  min-height: var(--speed-item-height);
+  padding: 0 density.size(1.5rem);
   border: 1px solid var(--tint-neutral-border);
   border-radius: var(--radius-pill);
   background: var(--tint-neutral);
   color: var(--color-text);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: density.font(0.875rem);
   font-weight: 600;
   cursor: pointer;
 

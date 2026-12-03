@@ -22,4 +22,9 @@ export const routes: Routes = [
     title: 'Écran type · Démonstration',
     loadComponent: () => import('./pages/screen-page').then((m) => m.ScreenPage),
   },
+  {
+    path: 'densite',
+    title: 'Densité · Démonstration',
+    loadComponent: () => import('./pages/density-page').then((m) => m.DensityPage),
+  },
 ];

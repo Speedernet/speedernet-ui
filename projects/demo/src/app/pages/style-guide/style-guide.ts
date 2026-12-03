@@ -164,6 +164,25 @@ const TYPE_SELECTORS: Record<string, string> = {
   body: 'Texte courant',
 };
 
+/** Sizes computed from the density factor (`calc(1rem * var(--speed-density-factor))`). */
+const COMPUTED = /\b(var|calc|max|min|clamp)\(/;
+
+/**
+ * The value of a size computed by the browser, written in rem as the stylesheets write it
+ * (`calc(0.25rem * var(--speed-density-factor))` gives `0.25rem` at density 1). Other values,
+ * and sizes the browser cannot compute (jsdom), stay as written.
+ */
+function resolveSize(doc: Document, property: string, value: string): string {
+  if (!COMPUTED.test(value) || !doc.body) return value;
+  const probe = doc.createElement('div');
+  probe.style.setProperty(property, value);
+  doc.body.appendChild(probe);
+  const computed = getComputedStyle(probe).getPropertyValue(property).trim();
+  probe.remove();
+  const px = computed.match(/^(-?[\d.]+)px$/);
+  return px ? `${Number((Number(px[1]) / 16).toFixed(4))}rem` : value;
+}
+
 /** Reads the tokens and rules from the stylesheets of a document. */
 export function readStyleGuide(doc: Document = document): StyleGuide {
   const declared = new Map<string, string>();
@@ -178,9 +197,16 @@ export function readStyleGuide(doc: Document = document): StyleGuide {
         const declarations: Record<string, string> = {};
         for (const part of style.cssText.split(';')) {
           const colon = part.indexOf(':');
-          if (colon > 0) declarations[part.slice(0, colon).trim()] = part.slice(colon + 1).trim();
+          if (colon <= 0) continue;
+          const property = part.slice(0, colon).trim();
+          const value = part.slice(colon + 1).trim();
+          declarations[property] = ['font-size', 'line-height'].includes(property)
+            ? resolveSize(doc, property, value)
+            : value;
         }
-        if (selector === ':root' && media === null) {
+        // Density tokens are declared on `:root` and on the density containers.
+        const isRoot = selector.split(',').some((s) => s.trim() === ':root');
+        if (isRoot && media === null) {
           for (const property of Array.from(style)) {
             if (property.startsWith('--')) {
               declared.set(property, style.getPropertyValue(property).trim());
@@ -202,11 +228,16 @@ export function readStyleGuide(doc: Document = document): StyleGuide {
     }
   }
   const computed = getComputedStyle(doc.documentElement);
-  const tokens = [...declared].map(([name, value]) => ({
-    name,
-    declared: value,
-    value: computed.getPropertyValue(name).trim() || value,
-  }));
+  const tokens = [...declared].map(([name, value]) => {
+    const current = computed.getPropertyValue(name).trim() || value;
+    return {
+      name,
+      declared: value,
+      value: /^--(space-|speed-control-height|speed-item-height)/.test(name)
+        ? resolveSize(doc, 'width', current)
+        : current,
+    };
+  });
   return buildStyleGuide(tokens, rules);
 }
 

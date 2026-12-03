@@ -1,3 +1,5 @@
+@use '@speedernet/ui/styles/density';
+
 // Drop-down list: the native select without its browser arrow, and a chevron on top that lets
 // clicks through. Label, hint and error are laid out by the field styles; border, focus and error
 // styles of the select are the shared field styles.
@@ -8,7 +10,7 @@
   > select {
     flex: 1;
     min-width: 0;
-    padding-right: 2.75rem;
+    padding-right: density.size(2.75rem);
     appearance: none;
     cursor: pointer;
 
@@ -28,7 +30,7 @@
 .speed-select-chevron {
   position: absolute;
   top: 50%;
-  right: 0.875rem;
+  right: density.size(0.875rem);
   translate: 0 -50%;
   color: var(--color-text);
   pointer-events: none;
@@ -74,7 +76,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    min-height: 44px;
+    min-height: var(--speed-item-height);
     padding: 0 var(--space-3);
     border-radius: var(--radius);
     font-weight: 600;
