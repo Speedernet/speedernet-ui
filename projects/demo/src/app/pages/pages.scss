@@ -276,3 +276,29 @@ button.scale__color {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+// Density page: the zone takes the page gaps at its own density.
+.density-zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  > h2 {
+    margin: var(--space-2) 0 0;
+  }
+
+  // Management table: one line per cell, the table scrolls instead.
+  .speed-table :is(th, td) {
+    white-space: nowrap;
+  }
+}
+
+.density-form {
+  max-width: 32rem;
+}
+
+.density-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

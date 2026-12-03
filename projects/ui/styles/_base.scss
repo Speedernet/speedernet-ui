@@ -1,4 +1,5 @@
 @use 'tokens';
+@use 'density';
 @use 'breakpoints' as bp;
 
 // Mulish, self-hosted (shipped in the library assets/fonts, SIL Open Font License): no request to Google at runtime.
@@ -43,7 +44,13 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  font-size: var(--speed-font-size);
   line-height: 1.625;
+}
+
+// A density container sets its own body text size (see _density.scss).
+#{density.$containers} {
+  font-size: var(--speed-font-size);
 }
 
 img,
@@ -61,27 +68,27 @@ video {
 // Typography: mobile sizes first, then desktop.
 h1 {
   margin: 0;
-  font-size: 1.625rem;
-  line-height: 2rem;
+  font-size: density.font(1.625rem);
+  line-height: density.size(2rem);
   font-weight: 800;
 
   @include bp.from(desktop) {
-    font-size: 2rem;
-    line-height: 2.5rem;
+    font-size: density.font(2rem);
+    line-height: density.size(2.5rem);
   }
 }
 
 h2 {
   margin: 0;
-  font-size: 1.5rem;
-  line-height: 2rem;
+  font-size: density.font(1.5rem);
+  line-height: density.size(2rem);
   font-weight: 700;
 }
 
 h3 {
   margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: density.font(1.25rem);
+  line-height: density.size(1.75rem);
   font-weight: 700;
 }
 

@@ -9,6 +9,7 @@ describe('demo pages', () => {
     '/composants': 'composants',
     '/ecran-type': 'réservations',
     '/charte-graphique': 'charte graphique',
+    '/densite': 'densité',
   };
 
   beforeEach(() => {

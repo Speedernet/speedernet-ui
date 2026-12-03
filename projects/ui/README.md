@@ -133,6 +133,68 @@ For one page, add `.speed-container-wide`: on the page's container it widens tha
 
 Default UI texts (for example `Annuler`, `Se déconnecter`) are in French; most can be changed through the component inputs.
 
+## Density
+
+The library is airy by default. For management screens that show a lot of data, one factor, `--speed-density` (1 by default), scales spacing (`--space-*` and component padding), control heights (fields, selects, buttons, `speed-action-menu`, menus, badges, cards, dialogs, `.speed-table` cells) and font sizes (body text, headings, table cells and headers, labels, hints, badges, toasts) at once. Sizes stay in `rem`, so the browser zoom and text size still apply.
+
+For the whole application:
+
+```scss
+:root {
+  --speed-density: 0.85;
+}
+```
+
+For one area, put a density class on its container: a custom property is computed where it is declared, so the container must declare the sizes again, which these classes do.
+
+```html
+<!-- Named levels: 0.85 and 0.75 -->
+<section class="speed-density-compact">…</section>
+<section class="speed-density-dense">…</section>
+
+<!-- Any factor -->
+<section class="speed-density" style="--speed-density: 0.9">…</section>
+```
+
+Safeguards (WCAG 2.1 AA):
+
+- The factor is bounded to 0.75–1.25.
+- No text goes under 12px (0.75rem), body text and table cells under 14px (0.875rem); line heights keep their proportions.
+- On a touch screen (`pointer: coarse`), buttons, fields, menu items and other targets stay at least 44px high, whatever the factor (with a mouse, the smallest is 30px).
+- Colors, contrasts and focus outlines do not change.
+- `speed-app-header` and `speed-tooltip` keep their size.
+
+Without `--speed-density`, nothing changes: the default factor is 1 and body text keeps inheriting its size.
+
+For your own styles, `@use '@speedernet/ui/styles/density'` gives `density.size(2rem)` (a length scaled by the factor) and `density.font(0.875rem)` (a font size scaled by the factor, never under 12px), and the tokens `--speed-control-height` (48px at density 1), `--speed-control-height-sm` (40px) and `--speed-item-height` (44px) follow the density and the touch-screen minimum.
+
+## Table with a sticky actions column
+
+Add `speed-table-sticky-actions` to a `.speed-table` placed in a `.speed-table-wrapper`: its last column (the actions) stays visible while the table scrolls horizontally. The header cell keeps the dark header background; a line separates the column, and a shadow marks it while content is hidden under it (browsers supporting scroll-state container queries, such as Chrome and Edge).
+
+```html
+<div class="speed-table-wrapper">
+  <table class="speed-table speed-table-sticky-actions">
+    <thead>
+      <tr>
+        <th scope="col">Invoice</th>
+        …
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr [style.background]="invoice.overdue ? 'var(--tint-accent)' : null">
+        <td>FA-2026-0414</td>
+        …
+        <td><speed-action-menu label="Actions">…</speed-action-menu></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+The sticky cells take the background of their row: the hover color, and a color your application sets on the `<tr>` (inline style or class), as in the example above. Rows without a color get `--speed-table-row-background` (`--color-surface` by default); set it on the table to change it. Color the `<tr>` rather than its cells, or also color the last cell. `--speed-table-sticky-shadow` sets the shadow.
+
 ## Changes
 
 See [CHANGELOG.md](./CHANGELOG.md).

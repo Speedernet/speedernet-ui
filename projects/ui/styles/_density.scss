@@ -1,0 +1,51 @@
+@use 'sass:math';
+
+// Density: one factor scales spacing, control heights and font sizes. Applications set
+// `--speed-density` (1 by default) on `:root`, or put `.speed-density-compact`,
+// `.speed-density-dense` or `.speed-density` (with their own `--speed-density`) on a container.
+// The factor is bounded to [0.75, 1.25]; font sizes keep a floor, and on a touch screen
+// interactive heights never go under 44px. This module only holds functions: it emits no CSS.
+
+$min: 0.75;
+$max: 1.25;
+
+// Elements where the density tokens are computed. A custom property built from `var()` is
+// resolved where it is declared, then inherited as is: a container that changes the density
+// must declare the tokens again, so it needs one of these classes. The app header keeps
+// density 1.
+$scopes: ':root, .speed-density, .speed-density-compact, .speed-density-dense, .speed-app-header';
+// The same containers, without the root element (its font size would change `rem`).
+$containers: '.speed-density, .speed-density-compact, .speed-density-dense, .speed-app-header';
+
+$factor: var(--speed-density-factor);
+
+// Smallest text (12px with the default browser size) and smallest body text (14px).
+$font-floor: 0.75rem;
+$text-floor: 0.875rem;
+
+// A length scaled by the density factor.
+@function size($value) {
+  @return calc($value * $factor);
+}
+
+// A font size scaled by the density factor, never under `$floor`. `$density` replaces the
+// factor, for a size that must depend on `--speed-density` being set.
+@function font($value, $floor: $font-floor, $density: null) {
+  @if $value <= $floor {
+    $floor: $value;
+  }
+  $scale: $factor;
+  @if $density {
+    $scale: clamp($min, $density, $max);
+  }
+  @return max($floor, calc($value * $scale));
+}
+
+// The line height matching `font($size, $floor)`: it keeps the ratio of `$line-height` to
+// `$size` when the floor holds the font size, so lines never get tighter than designed.
+@function line-height($line-height, $size, $floor: $font-floor) {
+  @if $size <= $floor {
+    $floor: $size;
+  }
+  @return max(math.div($floor * $line-height, $size), calc($line-height * $factor));
+}

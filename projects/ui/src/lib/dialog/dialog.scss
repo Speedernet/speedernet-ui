@@ -1,4 +1,5 @@
 @use '@speedernet/ui/styles/breakpoints' as bp;
+@use '@speedernet/ui/styles/density';
 
 // Modal dialog: white card centred over a dimmed page. Long content scrolls inside the body,
 // so the title and the actions stay visible. `--speed-dialog-max-width`, set on `:root` or on a
@@ -27,7 +28,7 @@
   .speed-dialog-title {
     margin: 0;
     padding: var(--space-5) var(--space-5) var(--space-3);
-    font-size: 1.25rem;
+    font-size: density.font(1.25rem);
     font-weight: 700;
     line-height: 1.3;
   }
