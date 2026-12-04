@@ -1,5 +1,16 @@
 # @speedernet/ui
 
+## 2.3.0
+
+### Minor Changes
+
+- bee8bec: Add a density setting: `--speed-density` (1 by default, bounded to 0.75–1.25) scales spacing, control heights and font sizes at once, on `:root` for the whole application or on a container with `.speed-density-compact` (0.85), `.speed-density-dense` (0.75) or `.speed-density` with your own `--speed-density`; text never goes under 12px (body text under 14px), touch targets stay at least 44px high on a touch screen, and nothing changes for an application that does not set it.
+- bee8bec: Add `.speed-table-sticky-actions` to a `.speed-table` to keep its last column (the actions) visible while the table scrolls horizontally: its cells take the background of their row, hover and a color set on the `<tr>` included (`--speed-table-row-background` sets the default), and a line and a shadow separate it from the content scrolling under it.
+
+### Patch Changes
+
+- bee8bec: On a touch screen, the `speed-toast` buttons (action, close) and the remove buttons of `speed-file-input` are now 44px high instead of 40px, the minimum touch target size, and the "choose a file" button drawn in its zone follows; nothing changes with a mouse.
+
 ## 2.2.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@speedernet/ui",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "license": "UNLICENSED",
   "publishConfig": {
     "registry": "https://verdaccio.speedernet.io",
