@@ -58,6 +58,23 @@
   padding: 0;
 }
 
+// Light icon button: no background or border, a tint on hover instead of the lift.
+.speed-button-icon:not(.speed-button-primary) {
+  border-color: transparent;
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: var(--tint-highlight);
+    box-shadow: none;
+    transform: none;
+  }
+
+  &:disabled {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
 .speed-button-primary {
   &::before {
     content: '';
