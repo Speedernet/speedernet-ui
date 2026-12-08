@@ -1,7 +1,8 @@
 @use '@speedernet/ui/styles/density';
 
-// Menu: white panel next to its button, one row per action.
-.speed-menu {
+// Menu: white panel next to its button, one row per action. `speed-popover` shares the panel.
+.speed-menu,
+.speed-popover {
   // Popover in the top layer: fixed to the viewport, placed by the component next to its button.
   position: fixed;
   inset: auto;
@@ -68,7 +69,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .speed-menu {
+  .speed-menu,
+  .speed-popover {
     animation: none;
   }
 }
