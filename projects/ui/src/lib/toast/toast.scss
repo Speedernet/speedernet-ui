@@ -4,13 +4,30 @@
 // Toasts: dark pills stacked at the bottom of the screen, full width on phone, centred from
 // tablet. The stack lets clicks through between toasts. `--speed-toast-max-width` caps a toast's
 // width from tablet; `provideSpeedToasts({ fullWidth: true })` stretches toasts across the stack.
+// With toasts, the stack is a popover in the top layer, above modal dialogs, menus and popovers;
+// the browser's popover look is removed and it has no backdrop. Without toasts it stays displayed,
+// empty, so that its live region is always ready for screen readers.
 .speed-toaster {
   position: fixed;
+  top: auto;
   right: var(--space-3);
   bottom: var(--space-3);
   left: var(--space-3);
   z-index: 30;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: none;
+  background: none;
+  color: inherit;
   pointer-events: none;
+
+  &::backdrop {
+    display: none;
+  }
 }
 
 // Visually hidden: only screen readers read the announced message.
@@ -56,6 +73,11 @@
   color: var(--color-text);
   pointer-events: auto;
   animation: speed-toast-in 0.2s ease-out;
+
+  // Already in: no second entrance when the stack is shown again or moved into a dialog.
+  &.speed-toast-entered {
+    animation: none;
+  }
 
   @include bp.from(tablet) {
     max-width: var(--speed-toast-max-width, 760px);

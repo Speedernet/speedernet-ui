@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { LucideDynamicIcon, LucideX } from '@lucide/angular';
 import { SpeedBadge } from '../badge/badge';
+import { SpeedModalStack } from '../dialog/modal-stack';
 import { messageAppearance, type SpeedMessageType } from '../message/message-appearance';
 
 /** How a toast ended: its action was used, or it was closed or timed out. */
@@ -76,6 +77,11 @@ let nextId = 0;
  * through a polite live region; focus never moves to a toast. Timers stop while the pointer is
  * over the stack or focus is inside it. Escape closes the focused toast and focus goes back to
  * where it came from.
+ *
+ * While toasts are shown, the stack is a popover in the top layer, shown again for each new toast
+ * so that it covers modal dialogs, menus and popovers opened before. While a `speed-dialog` is
+ * open the rest of the page is inert (no clicks, nothing announced), so the stack moves inside the
+ * topmost open dialog and comes back to the body when it closes.
  */
 @Component({
   selector: 'speed-toaster',
@@ -96,7 +102,12 @@ let nextId = 0;
       (focusout)="onFocusOut($event)"
     >
       @for (toast of toasts(); track toast.id) {
-        <div class="speed-toast" [attr.data-toast]="toast.id" (keydown.escape)="close(toast)">
+        <div
+          class="speed-toast"
+          [attr.data-toast]="toast.id"
+          (keydown.escape)="onEscape($event, toast)"
+          (animationend)="settle($event)"
+        >
           <speed-badge [tone]="toast.appearance.tone" [icon]="toast.appearance.icon">{{
             toast.appearance.label
           }}</speed-badge>
@@ -121,7 +132,11 @@ let nextId = 0;
     </div>
   `,
   styleUrl: './toast.scss',
-  host: { class: 'speed-toaster', '[class.speed-toaster-full-width]': 'fullWidth' },
+  host: {
+    class: 'speed-toaster',
+    '[class.speed-toaster-full-width]': 'fullWidth',
+    '[attr.popover]': "popover ? 'manual' : null",
+  },
 })
 export class SpeedToaster {
   protected readonly closeIcon = LucideX.icon;
@@ -131,10 +146,47 @@ export class SpeedToaster {
   protected readonly announced = signal<Toast[]>([]);
   protected readonly fullWidth = !!inject(SPEED_TOAST_CONFIG).fullWidth;
 
+  // Without the Popover API (old browsers), the stack stays a fixed element under modal dialogs.
+  protected readonly popover =
+    typeof HTMLElement !== 'undefined' && typeof HTMLElement.prototype.showPopover === 'function';
+
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly document = inject(DOCUMENT);
+  private readonly modals = inject(SpeedModalStack);
+  // Whether the stack is shown as a popover; moving the element in the page hides it.
+  private shown = false;
   private hovered = false;
   private focused = false;
   private returnFocus: HTMLElement | null = null;
+
+  constructor() {
+    const unsubscribe = this.modals.subscribe(() => this.place());
+    inject(DestroyRef).onDestroy(unsubscribe);
+  }
+
+  /**
+   * Puts the stack where it can be used: in the topmost open `speed-dialog`, else in the body; in
+   * the top layer while it has toasts, out of it otherwise. The live region moves with it, so it is
+   * already in place when a message comes. With `raise`, the stack is shown again to go above
+   * whatever entered the top layer since, unless focus is in it (hiding it would lose focus).
+   */
+  place(raise = false): void {
+    const parent = this.modals.top ?? this.document.body;
+    if (this.host.parentElement !== parent) {
+      parent.appendChild(this.host);
+      this.shown = false;
+    }
+    if (!this.popover) return;
+    const wanted = this.toasts().length > 0;
+    if (this.shown && (!wanted || (raise && !this.focused))) {
+      this.host.hidePopover();
+      this.shown = false;
+    }
+    if (wanted && !this.shown) {
+      this.host.showPopover();
+      this.shown = true;
+    }
+  }
 
   show(message: string, options: SpeedToastOptions = {}): SpeedToastRef {
     let resolve!: (result: SpeedToastResult) => void;
@@ -155,12 +207,27 @@ export class SpeedToaster {
     }
     this.toasts.update((list) => [...list, toast]);
     this.announced.set([toast]);
+    this.place(true);
     if (!this.paused) this.start(toast);
     return { result, dismiss: () => this.end(toast, 'dismissed') };
   }
 
   protected close(toast: Toast): void {
     this.end(toast, 'dismissed');
+  }
+
+  /** Escape closes the toast only, not the dialog that holds the stack. */
+  protected onEscape(event: Event, toast: Toast): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.close(toast);
+  }
+
+  /** Once in, a toast keeps still when the stack is shown again or moved. */
+  protected settle(event: AnimationEvent): void {
+    if (event.target === event.currentTarget) {
+      (event.target as HTMLElement).classList.add('speed-toast-entered');
+    }
   }
 
   protected end(toast: Toast, result: SpeedToastResult): void {
@@ -176,7 +243,10 @@ export class SpeedToaster {
       this.focused = false;
       if (target?.isConnected) target.focus();
     }
-    if (this.toasts().length === 0) this.hovered = false;
+    if (this.toasts().length === 0) {
+      this.hovered = false;
+      this.place();
+    }
     toast.resolve(result);
     if (!this.paused) this.toasts().forEach((t) => this.start(t));
   }
@@ -239,12 +309,12 @@ export class SpeedToastService {
 
   constructor() {
     const appRef = inject(ApplicationRef);
-    const document = inject(DOCUMENT);
     this.toaster = createComponent(SpeedToaster, {
       environmentInjector: inject(EnvironmentInjector),
     });
     appRef.attachView(this.toaster.hostView);
-    document.body.appendChild(this.toaster.location.nativeElement);
+    // In the body, or in the dialog open at that moment.
+    this.toaster.instance.place();
     inject(DestroyRef).onDestroy(() => this.toaster.destroy());
   }
 

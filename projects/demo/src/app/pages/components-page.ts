@@ -127,6 +127,9 @@ import {
       <button speedButton variant="danger" type="button" (click)="dialog().open()">
         Confirmation
       </button>
+      <button speedButton variant="secondary" type="button" (click)="failDialog.open()">
+        Échec d'enregistrement
+      </button>
     </div>
     <p class="speed-text-muted">Dernière fermeture : {{ lastClose() }}</p>
     <speed-dialog #formDialog title="Modifier la réservation" (dismissed)="lastClose.set('Échap')">
@@ -175,6 +178,29 @@ import {
     </speed-dialog>
     <speed-dialog #infoDialog title="Salle Confluence" (dismissed)="lastClose.set('Échap')">
       <p>Projecteur, tableau blanc, 12 places. Fermez avec Échap.</p>
+    </speed-dialog>
+    <speed-dialog #failDialog title="Modifier la réservation" (dismissed)="lastClose.set('Échap')">
+      <p>
+        L'enregistrement échoue à chaque fois : la notification d'erreur s'affiche au-dessus de la
+        fenêtre, qui reste ouverte, et ses boutons restent utilisables.
+      </p>
+      <button
+        speedDialogActions
+        speedButton
+        type="button"
+        (click)="closeWith(failDialog, 'Annuler')"
+      >
+        Annuler
+      </button>
+      <button
+        speedDialogActions
+        speedButton
+        variant="primary"
+        type="button"
+        (click)="toastSaveFailed()"
+      >
+        Enregistrer
+      </button>
     </speed-dialog>
     <h2>Menu d'actions</h2>
     <div class="row">
@@ -593,6 +619,12 @@ export class ComponentsPage {
         type: 'error',
         action: 'Réessayer',
       }),
+    );
+  }
+
+  protected toastSaveFailed(): void {
+    this.track(
+      this.toast.show("L'enregistrement a échoué.", { type: 'error', action: 'Réessayer' }),
     );
   }
 

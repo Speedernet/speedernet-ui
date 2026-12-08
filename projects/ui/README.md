@@ -117,6 +117,8 @@ Dialogs and toasts stay full width on phone, minus their side margins.
 bootstrapApplication(App, { providers: [provideSpeedToasts({ fullWidth: true })] });
 ```
 
+Toasts show above everything else, open `speed-dialog`, `speed-confirm-dialog`, `speed-menu` and `speed-popover` included (they use the browser's top layer). While a dialog is open, the toasts are placed inside it, so their buttons stay usable and screen readers still announce them, and focus stays in the dialog. Nothing needs to be set up for this.
+
 **Pages**: `.speed-container` is 1200px wide at most. For the whole application:
 
 ```css
