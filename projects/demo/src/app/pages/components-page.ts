@@ -3,6 +3,7 @@ import {
   LucideArrowLeft,
   LucideCalendarPlus,
   LucideCopy,
+  LucideInfo,
   LucidePencil,
   LucideX,
 } from '@lucide/angular';
@@ -28,6 +29,9 @@ import {
   SpeedMenuItem,
   SpeedMenuTrigger,
   SpeedMessage,
+  SpeedPopover,
+  SpeedPopoverClose,
+  SpeedPopoverTrigger,
   SpeedRadio,
   SpeedRadioGroup,
   SpeedSelect,
@@ -61,6 +65,9 @@ import {
     SpeedMenuItem,
     SpeedMenuTrigger,
     SpeedMessage,
+    SpeedPopover,
+    SpeedPopoverClose,
+    SpeedPopoverTrigger,
     SpeedRadio,
     SpeedRadioGroup,
     SpeedSelect,
@@ -199,6 +206,47 @@ import {
     <p class="speed-text-muted">
       Avec icônes et action dangereuse, sans icônes avec actions désactivées, puis sur un bouton
       classique. Dernier choix : {{ menuChoice() }}
+    </p>
+
+    <h2>Popover</h2>
+    <p class="speed-text-muted">
+      <code>speedPopoverTrigger</code> ouvre un <code>speed-popover</code> au contenu libre : texte,
+      liens ou petit formulaire. Échap, un clic à l'extérieur ou <code>speedPopoverClose</code> le
+      ferment.
+    </p>
+    <div class="row">
+      <button
+        speedIconButton
+        label="Informations sur la salle Croix-Rousse"
+        [icon]="info"
+        variant="light"
+        type="button"
+        [speedPopoverTrigger]="roomPopover"
+      ></button>
+      <speed-popover #roomPopover label="Salle Croix-Rousse">
+        <h3>Salle Croix-Rousse</h3>
+        <p>2e étage, bâtiment B. 12 places, projecteur et tableau blanc.</p>
+        <p><a href="/ecran-type">Voir les réservations de la salle</a></p>
+      </speed-popover>
+
+      <button speedButton variant="secondary" type="button" [speedPopoverTrigger]="notePopover">
+        Ajouter une note
+      </button>
+      <speed-popover #notePopover label="Note pour la réservation du 12/03">
+        <form (submit)="saveNote($event, noteText.value, notePopover)">
+          <speed-field label="Note" hint="Visible par les participants.">
+            <textarea #noteText speedControl rows="3" [value]="note()"></textarea>
+          </speed-field>
+          <div class="speed-popover-actions">
+            <button speedButton variant="secondary" type="button" speedPopoverClose>Annuler</button>
+            <button speedButton variant="primary" type="submit">Enregistrer</button>
+          </div>
+        </form>
+      </speed-popover>
+    </div>
+    <p class="speed-text-muted">
+      Une fiche d'informations sur un bouton-icône, puis une note à saisir. Note enregistrée :
+      {{ note() || 'aucune' }}
     </p>
 
     <h2>Badges</h2>
@@ -506,6 +554,7 @@ export class ComponentsPage {
   protected readonly toastResult = signal('aucun');
   private readonly toast = inject(SpeedToastService);
   protected readonly menuChoice = signal('aucun');
+  protected readonly note = signal('');
   protected readonly rooms = ['Croix-Rousse', 'Fourvière', 'Confluence'];
   protected readonly filter = signal('week');
 
@@ -517,6 +566,7 @@ export class ComponentsPage {
   ];
   protected readonly pencil = LucidePencil.icon;
   protected readonly copy = LucideCopy.icon;
+  protected readonly info = LucideInfo.icon;
   protected readonly cancel = LucideX.icon;
   protected readonly back = LucideArrowLeft.icon;
   protected readonly calendar = LucideCalendarPlus.icon;
@@ -551,6 +601,12 @@ export class ComponentsPage {
     ref.result.then((result) =>
       this.toastResult.set(result === 'action' ? 'action « Annuler »' : 'fermé'),
     );
+  }
+
+  protected saveNote(event: Event, text: string, popover: SpeedPopover): void {
+    event.preventDefault();
+    this.note.set(text.trim());
+    popover.close();
   }
 
   protected closeWith(dialog: SpeedDialog, action: string): void {

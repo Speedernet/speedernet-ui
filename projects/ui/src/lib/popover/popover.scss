@@ -1,0 +1,29 @@
+// Popover: the `speed-menu` panel (menu.scss), holding any content instead of menu items.
+.speed-popover {
+  display: block;
+  min-width: 240px;
+  max-width: min(360px, calc(100vw - 2 * var(--space-2)));
+  padding: var(--space-4);
+
+  // The panel takes focus when it has nothing focusable: no ring around the whole panel.
+  &:focus {
+    outline: none;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+// Row of buttons at the bottom of the panel, such as "Annuler" and "Enregistrer".
+.speed-popover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}

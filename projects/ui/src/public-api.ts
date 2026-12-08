@@ -37,3 +37,4 @@ export * from './lib/menu/menu';
 export * from './lib/action-menu/action-menu';
 export * from './lib/select/select';
 export * from './lib/file-input/file-input';
+export * from './lib/popover/popover';
