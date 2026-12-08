@@ -31,12 +31,12 @@ const associations = [
   ['--color-text', '--tint-primary-subtle', TEXT, 'hovered table row'],
   ['--color-text', '--tint-accent', TEXT, 'accent badge'],
   ['--color-text', '--tint-brand', TEXT, 'brand badge'],
-  ['--color-danger', '--tint-neutral', TEXT, 'focused danger menu item'],
+  ['--color-danger', '--tint-highlight', TEXT, 'focused danger menu item'],
   [
     '--color-text',
     '--tint-highlight',
     TEXT,
-    'hovered link, focused menu item, highlighted select option, hovered toast button',
+    'hovered link, focused menu item, highlighted select option, hovered toast or icon button',
   ],
   ['--color-text', '--color-accent', TEXT, 'title highlight, header'],
   ['--color-text', '--cyan-100', TEXT, 'header link highlight'],
@@ -53,7 +53,6 @@ const associations = [
   ['--color-danger', '--color-surface', NON_TEXT, 'invalid field border, error icon'],
   ['--color-danger', '--color-background', NON_TEXT, 'error ring around a checkbox or radio'],
   ['--color-text', '--color-background', NON_TEXT, 'focus outline'],
-  ['--color-text', '--tint-neutral', NON_TEXT, 'focus outline on a danger menu item'],
   [
     '--color-text',
     '--tint-highlight',

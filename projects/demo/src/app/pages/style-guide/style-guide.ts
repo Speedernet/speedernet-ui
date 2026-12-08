@@ -128,7 +128,7 @@ const COLOR_LABELS: Record<string, [label: string, role: string]> = {
   '--tint-brand-border': ['Bordure teinte marque', 'Bordure des messages d’erreur'],
   '--tint-neutral': ['Teinte neutre', 'Fond des badges neutres'],
   '--tint-neutral-border': ['Bordure teinte neutre', 'Bordure des badges neutres'],
-  '--tint-highlight': ['Surlignage', 'Survol des liens'],
+  '--tint-highlight': ['Survol', 'Survol des liens, menus et boutons-icônes'],
 };
 
 const SCALE_LABELS: Record<string, string> = {
