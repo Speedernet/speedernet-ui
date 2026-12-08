@@ -1,5 +1,16 @@
 # @speedernet/ui
 
+## 2.4.0
+
+### Minor Changes
+
+- 7785b27: The hover tint (`--tint-highlight`) is now light gray instead of yellow, the same as `--tint-neutral`: links, menu items, select options and icon buttons all use it.
+- 24f3757: Add `speed-popover`, a panel with any content (text, links, a small form) opened from a button with `speedPopoverTrigger` and closed with Escape, a click outside or a `speedPopoverClose` button.
+
+### Patch Changes
+
+- 37fbb9a: Light icon buttons (`speedIconButton`, the action menu trigger and the header menu button) no longer have a background or border, and show a tint on hover.
+
 ## 2.3.0
 
 ### Minor Changes
