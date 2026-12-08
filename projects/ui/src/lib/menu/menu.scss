@@ -56,14 +56,8 @@
   }
 }
 
-// Red text; its highlight is gray, as red on the yellow highlight is too faint.
 .speed-menu-item-danger:not(:disabled) {
   color: var(--color-danger);
-
-  &:hover,
-  &:focus-visible {
-    background: var(--tint-neutral);
-  }
 }
 
 @keyframes speed-menu-in {
