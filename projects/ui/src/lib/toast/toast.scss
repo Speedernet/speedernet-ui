@@ -59,7 +59,9 @@
 
 // Same space around the badge on every side. Badge, first line of text and buttons share one
 // centre line at the top, so a message on several lines keeps them aligned up there. On a narrow
-// screen the buttons wrap to a second line, aligned right, instead of squeezing the text.
+// screen the buttons wrap to a second line, aligned right, instead of squeezing the text. From
+// tablet the toast never wraps: it is as wide as its content, so a short message keeps the
+// buttons on its line, and a long one wraps inside the max width with the buttons on the right.
 .speed-toast {
   display: flex;
   flex-wrap: wrap;
@@ -80,6 +82,7 @@
   }
 
   @include bp.from(tablet) {
+    flex-wrap: nowrap;
     max-width: var(--speed-toast-max-width, 760px);
 
     .speed-toaster-full-width & {
@@ -101,6 +104,12 @@
   // Centres the first line (1.625em high) on the badge (30px at density 1).
   padding-top: max(0px, calc((#{density.size(1.875rem)} - 1.625em) / 2));
   overflow-wrap: anywhere;
+
+  // As wide as its text, shrinking (and wrapping) only when the toast reaches its max width: a
+  // 10rem basis would be wider than a short text and push the buttons out of the toast's width.
+  @include bp.from(tablet) {
+    flex: 0 1 auto;
+  }
 }
 
 .speed-toast-buttons {
