@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
+  inject,
   input,
   output,
   viewChild,
 } from '@angular/core';
+import { SpeedModalStack } from './modal-stack';
 
 let nextId = 0;
 
@@ -56,6 +59,12 @@ export class SpeedDialog {
   private previouslyFocused: HTMLElement | null = null;
   // True while a close we initiated is waiting for its `close` event.
   private closingByUs = false;
+  // Lets the toasts follow the topmost open dialog, outside of which the page is inert.
+  private readonly modals = inject(SpeedModalStack);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.modals.remove(this.dialog().nativeElement));
+  }
 
   /** True while the dialog is open. */
   get isOpen(): boolean {
@@ -69,6 +78,7 @@ export class SpeedDialog {
     const active = document.activeElement;
     this.previouslyFocused = active instanceof HTMLElement ? active : null;
     dialog.showModal();
+    this.modals.add(dialog);
     const target =
       dialog.querySelector<HTMLElement>('[autofocus]') ??
       dialog.querySelector<HTMLElement>(`.speed-dialog-body :is(${FOCUSABLE})`) ??
@@ -103,6 +113,7 @@ export class SpeedDialog {
   }
 
   private finish(): void {
+    this.modals.remove(this.dialog().nativeElement);
     const element = this.previouslyFocused;
     this.previouslyFocused = null;
     if (element?.isConnected) element.focus();

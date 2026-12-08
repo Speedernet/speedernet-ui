@@ -52,3 +52,27 @@ test('full-width toaster stretches its toasts from tablet, keeping its side marg
   );
   assert.match(css, /\.speed-toaster\s*\{[^}]*right: var\(--space-3\);[^}]*left: var\(--space-3\)/);
 });
+
+test('toaster drops the browser popover look, has no backdrop and lets clicks through', () => {
+  const toaster = css.match(/\.speed-toaster\s*\{([^}]*)\}/)[1];
+  for (const declaration of [
+    'top: auto',
+    'display: block',
+    'width: auto',
+    'height: auto',
+    'margin: 0',
+    'padding: 0',
+    'overflow: visible',
+    'border: none',
+    'background: none',
+    'pointer-events: none',
+  ]) {
+    assert.match(toaster, new RegExp(`${declaration.replace(/[()]/g, '\$&')};`));
+  }
+  assert.match(css, /\.speed-toaster::backdrop\s*\{\s*display: none/);
+  assert.match(css, /\.speed-toast\s*\{[^}]*pointer-events: auto/);
+});
+
+test('a toast already in does not play its entrance again', () => {
+  assert.match(css, /\.speed-toast\.speed-toast-entered\s*\{\s*animation: none/);
+});

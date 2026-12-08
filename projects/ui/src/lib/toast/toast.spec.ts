@@ -1,6 +1,7 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, Component, inject, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { SpeedToastService, provideSpeedToasts } from './toast';
+import { SpeedDialog } from '../dialog/dialog';
+import { type SpeedToastRef, SpeedToastService, provideSpeedToasts } from './toast';
 
 describe('SpeedToastService', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -161,5 +162,198 @@ describe('SpeedToastService', () => {
     service.show('Booking deleted');
     render();
     expect(toaster.classList).toContain('speed-toaster-full-width');
+  });
+
+  it('stays an ordinary fixed element without the Popover API', () => {
+    const { service, toaster } = setup();
+    service.show('Booking deleted');
+    expect(toaster.hasAttribute('popover')).toBe(false);
+    expect(toaster.parentElement).toBe(document.body);
+  });
+});
+
+@Component({
+  imports: [SpeedDialog],
+  template: `
+    <speed-dialog #edit title="Edit the booking">
+      <input id="room" />
+      <button speedDialogActions id="save" type="button" (click)="save()">Save</button>
+    </speed-dialog>
+    <speed-dialog #confirm title="Delete the booking?">
+      <button speedDialogActions type="button">Delete</button>
+    </speed-dialog>
+  `,
+})
+class DialogHost {
+  readonly edit = viewChild.required<SpeedDialog>('edit');
+  readonly confirm = viewChild.required<SpeedDialog>('confirm');
+  private readonly toast = inject(SpeedToastService);
+  ref: SpeedToastRef | null = null;
+
+  save(): void {
+    this.ref = this.toast.show('Saving failed.', { type: 'error', action: 'Retry' });
+  }
+}
+
+describe('SpeedToastService above modal dialogs', () => {
+  const element = HTMLElement.prototype as Partial<HTMLElement>;
+  const dialogProto = HTMLDialogElement.prototype;
+  const original = { showModal: dialogProto.showModal, close: dialogProto.close };
+  // Top-layer events, in order: which element entered or left it.
+  let log: string[];
+  const name = (el: Element) =>
+    el.localName === 'dialog' ? `dialog "${el.querySelector('h2')!.textContent}"` : el.localName;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    log = [];
+    element.showPopover = function (this: HTMLElement) {
+      log.push(`show ${name(this)}`);
+    };
+    element.hidePopover = function (this: HTMLElement) {
+      log.push(`hide ${name(this)}`);
+    };
+    dialogProto.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+      log.push(`show ${name(this)}`);
+    };
+    dialogProto.close = function (this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      log.push(`hide ${name(this)}`);
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.useRealTimers();
+    delete element.showPopover;
+    delete element.hidePopover;
+    dialogProto.showModal = original.showModal;
+    dialogProto.close = original.close;
+  });
+
+  function setup() {
+    const fixture = TestBed.createComponent(DialogHost);
+    fixture.detectChanges();
+    document.body.appendChild(fixture.nativeElement);
+    const host = fixture.componentInstance;
+    const service = TestBed.inject(SpeedToastService);
+    const toaster = document.querySelector<HTMLElement>('speed-toaster')!;
+    const [editDialog, confirmDialog] = [
+      ...fixture.nativeElement.querySelectorAll('dialog'),
+    ] as HTMLDialogElement[];
+    const render = () => TestBed.inject(ApplicationRef).tick();
+    return { fixture, host, service, toaster, editDialog, confirmDialog, render };
+  }
+
+  it('is a manual popover: no light dismiss, no backdrop', () => {
+    const { toaster } = setup();
+    expect(toaster.getAttribute('popover')).toBe('manual');
+  });
+
+  it('without an open dialog, stays in the body and enters the top layer with the toast', () => {
+    const { service, toaster, render } = setup();
+    service.show('Booking deleted');
+    render();
+    expect(toaster.parentElement).toBe(document.body);
+    expect(log).toEqual(['show speed-toaster']);
+    expect(toaster.querySelectorAll('.speed-toast')).toHaveLength(1);
+    vi.advanceTimersByTime(5000);
+    render();
+    expect(toaster.querySelectorAll('.speed-toast')).toHaveLength(0);
+  });
+
+  it('shows a toast above an open speed-dialog, inside it so that it stays usable', async () => {
+    const { host, toaster, editDialog, render } = setup();
+    host.edit().open();
+    // The live region is in the dialog before the message comes.
+    expect(toaster.parentElement).toBe(editDialog);
+    editDialog.querySelector<HTMLButtonElement>('#save')!.click();
+    render();
+    // Entered the top layer after the dialog, so it is drawn above it and its backdrop.
+    expect(log).toEqual(['show dialog "Edit the booking"', 'show speed-toaster']);
+    expect(toaster.querySelector('[role="status"]')!.textContent!.trim()).toBe(
+      'Erreur : Saving failed.',
+    );
+    expect(editDialog.contains(toaster.querySelector('.speed-toast-action'))).toBe(true);
+    toaster.querySelector<HTMLButtonElement>('.speed-toast-action')!.click();
+    await expect(host.ref!.result).resolves.toBe('action');
+    expect(editDialog.open).toBe(true);
+  });
+
+  it('shows the stack again for each new toast, to cover what entered the top layer since', () => {
+    const { service } = setup();
+    service.show('Booking deleted');
+    service.show('Booking saved');
+    expect(log).toEqual(['show speed-toaster', 'hide speed-toaster', 'show speed-toaster']);
+  });
+
+  it('does not hide the stack for a new toast while focus is in it', () => {
+    const { service, toaster, render } = setup();
+    service.show('Booking deleted', { action: 'Undo' });
+    render();
+    const action = toaster.querySelector<HTMLButtonElement>('.speed-toast-action')!;
+    action.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    service.show('Booking saved');
+    expect(log).toEqual(['show speed-toaster']);
+  });
+
+  it('leaves the top layer when the last toast goes away', () => {
+    const { service, render } = setup();
+    const first = service.show('Booking deleted');
+    const second = service.show('Booking saved');
+    log = [];
+    first.dismiss();
+    render();
+    expect(log).toEqual([]);
+    second.dismiss();
+    render();
+    expect(log).toEqual(['hide speed-toaster']);
+  });
+
+  it('follows the topmost dialog, and comes back to the body once they are closed', () => {
+    const { host, service, toaster, editDialog, confirmDialog, render } = setup();
+    host.edit().open();
+    service.show('Booking saved', { duration: 60000 });
+    host.confirm().open();
+    expect(toaster.parentElement).toBe(confirmDialog);
+    host.confirm().close();
+    expect(toaster.parentElement).toBe(editDialog);
+    host.edit().close();
+    render();
+    expect(toaster.parentElement).toBe(document.body);
+    // A moved popover leaves the top layer: it is shown again above each new place.
+    expect(log).toEqual([
+      'show dialog "Edit the booking"',
+      'show speed-toaster',
+      'show dialog "Delete the booking?"',
+      'show speed-toaster',
+      'hide dialog "Delete the booking?"',
+      'show speed-toaster',
+      'hide dialog "Edit the booking"',
+      'show speed-toaster',
+    ]);
+  });
+
+  it('comes back to the body when an open dialog is destroyed', () => {
+    const { fixture, host, toaster } = setup();
+    host.edit().open();
+    fixture.destroy();
+    expect(toaster.parentElement).toBe(document.body);
+  });
+
+  it('closes only the toast with Escape, not the dialog that holds it', () => {
+    const { host, toaster, editDialog, render } = setup();
+    host.edit().open();
+    editDialog.querySelector<HTMLButtonElement>('#save')!.click();
+    render();
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    toaster.querySelector('.speed-toast-close')!.dispatchEvent(escape);
+    render();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(toaster.querySelectorAll('.speed-toast')).toHaveLength(0);
+    expect(editDialog.open).toBe(true);
   });
 });
