@@ -121,7 +121,7 @@ const COLOR_LABELS: Record<string, [label: string, role: string]> = {
     'Bordure teinte primaire',
     'Bordure des messages d’information, halo de focus des champs',
   ],
-  '--tint-primary-subtle': ['Teinte primaire légère', 'Survol des lignes de tableau'],
+  '--tint-primary-subtle': ['Teinte primaire légère', 'Zone de dépôt de fichier survolée'],
   '--tint-accent': ['Teinte accent', 'Fond des messages d’avertissement'],
   '--tint-accent-border': ['Bordure teinte accent', 'Bordure des messages d’avertissement'],
   '--tint-brand': ['Teinte marque', 'Fond des messages d’erreur'],

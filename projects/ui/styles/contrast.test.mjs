@@ -28,7 +28,7 @@ const associations = [
   // Text on tints and highlights
   ['--color-text', '--tint-neutral', TEXT, 'neutral badge, filter tabs'],
   ['--color-text', '--tint-primary', TEXT, 'primary badge'],
-  ['--color-text', '--tint-primary-subtle', TEXT, 'hovered table row'],
+  ['--color-text', '--tint-primary-subtle', TEXT, 'file input drop zone'],
   ['--color-text', '--tint-accent', TEXT, 'accent badge'],
   ['--color-text', '--tint-brand', TEXT, 'brand badge'],
   ['--color-danger', '--tint-highlight', TEXT, 'focused danger menu item'],

@@ -124,6 +124,8 @@
   --shadow-message: 10px 10px 20px #e3eaf3;
   // Edge of the sticky actions column of .speed-table, over the cells scrolling under it.
   --speed-table-sticky-shadow: -8px 0 12px -8px rgb(49 49 49 / 22%);
+  // Hovered .speed-table row: translucent layer darkening the row background (night-gray at 6%).
+  --speed-table-row-hover: rgb(49 49 49 / 6%);
   --header-height: 4.75rem;
 }
 
