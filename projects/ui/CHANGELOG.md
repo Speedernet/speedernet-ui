@@ -1,5 +1,11 @@
 # @speedernet/ui
 
+## 2.5.0
+
+### Minor Changes
+
+- 13c4f98: Hovering a `.speed-table` row now darkens its own background (white, or the color set on the row) instead of turning it cyan; `--speed-table-row-hover` sets the darkening layer (`rgb(49 49 49 / 6%)` by default).
+
 ## 2.4.2
 
 ### Patch Changes
