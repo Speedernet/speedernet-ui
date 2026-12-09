@@ -69,13 +69,15 @@ input[type='radio'] {
     border-bottom: 1px solid var(--color-border);
   }
 
-  tbody tr:hover {
-    background: var(--tint-primary-subtle);
+  // Hover darkens the row's own background (the surface, or a color set on the row) with a
+  // translucent layer painted over its cells.
+  tbody tr:hover > td {
+    background-image: linear-gradient(var(--speed-table-row-hover), var(--speed-table-row-hover));
   }
 }
 
 // Actions column (the last one) kept visible while the table scrolls horizontally. Its cells take
-// the background of their row: hover, and a color the application puts on the row (class or
+// the background of their row, and a color the application puts on the row (class or
 // inline style). `--speed-table-row-background` sets the default row background.
 .speed-table-wrapper:has(> .speed-table-sticky-actions) {
   container-type: scroll-state;

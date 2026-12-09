@@ -20,8 +20,14 @@ test('sticky actions: cells take the background of their row, hover and inline s
     declaration(css, '.speed-table-sticky-actions tbody tr', 'background'),
     'var(--speed-table-row-background, var(--color-surface))',
   );
-  // Row hover keeps the upper hand over the default row background.
-  assert.match(css, /\.speed-table tbody tr:hover \{\s*background: var\(--tint-primary-subtle\)/);
+});
+
+test('row hover: a translucent layer darkens the row background instead of replacing it', () => {
+  assert.equal(
+    declaration(css, '.speed-table tbody tr:hover > td', 'background-image'),
+    'linear-gradient(var(--speed-table-row-hover), var(--speed-table-row-hover))',
+  );
+  assert.doesNotMatch(css, /\.speed-table tbody tr:hover \{[^}]*background/);
 });
 
 test('sticky actions: the header cell keeps the dark header background', () => {

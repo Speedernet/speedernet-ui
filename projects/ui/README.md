@@ -195,7 +195,7 @@ Add `speed-table-sticky-actions` to a `.speed-table` placed in a `.speed-table-w
 </div>
 ```
 
-The sticky cells take the background of their row: the hover color, and a color your application sets on the `<tr>` (inline style or class), as in the example above. Rows without a color get `--speed-table-row-background` (`--color-surface` by default); set it on the table to change it. Color the `<tr>` rather than its cells, or also color the last cell. `--speed-table-sticky-shadow` sets the shadow.
+The sticky cells take the background of their row, darkened on hover, and a color your application sets on the `<tr>` (inline style or class), as in the example above. Rows without a color get `--speed-table-row-background` (`--color-surface` by default); set it on the table to change it. Color the `<tr>` rather than its cells, or also color the last cell. `--speed-table-sticky-shadow` sets the shadow.
 
 ## Changes
 
