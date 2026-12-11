@@ -87,14 +87,43 @@ test('density scales spacing, control heights and font sizes', () => {
     assert.equal(px('var(--speed-control-height)', density), 48 * density);
     assert.equal(px('var(--speed-item-height)', density), 44 * density);
     assert.equal(px(declaration(css, 'h1', 'font-size'), density), 26 * density);
-    assert.equal(
-      px(firstTerm(declaration(css, '.speed-table th', 'padding')), density),
-      16 * density,
-    );
   }
   assert.equal(px('var(--speed-font-size)', 0.9), 14.4);
   assert.equal(px(declaration(css, '.speed-table', 'font-size'), 0.95), 15 * 0.95);
-  assert.equal(px(firstTerm(declaration(css, '.speed-table td', 'padding')), 0.75), 9);
+});
+
+const close = (actual, expected, message) =>
+  assert.ok(Math.abs(actual - expected) < 1e-9, `${message}: ${actual} instead of ${expected}`);
+
+test('table cells tighten twice as fast as the density under 1, and follow it above', () => {
+  const cell = (selector, density) => {
+    const padding = declaration(css, selector, 'padding');
+    const block = firstTerm(padding);
+    const inline = padding.slice(block.length).trim();
+    return { block: px(block, density), inline: px(inline, density) };
+  };
+  // `headerScale`: the header keeps more vertical room under density 1.
+  for (const [density, scale, headerScale] of [
+    [0.75, 0.5, 0.625],
+    [0.85, 0.7, 0.775],
+    [1, 1, 1],
+    [1.25, 1.25, 1.25],
+  ]) {
+    close(cell('.speed-table th', density).block, 16 * headerScale, `th block at ${density}`);
+    close(cell('.speed-table th', density).inline, 24 * scale, `th inline at ${density}`);
+    close(cell('.speed-table td', density).block, 12 * scale, `td block at ${density}`);
+    close(cell('.speed-table td', density).inline, 24 * scale, `td inline at ${density}`);
+  }
+});
+
+test('table lines tighten from 1.625 to 1.25 at the minimum density', () => {
+  const lineHeight = declaration(css, '.speed-table', 'line-height');
+  // A unitless value: as many px as the ratio with a 1px font.
+  const ratio = (density) => px(lineHeight, density, { em: 1 });
+  close(ratio(0.75), 1.25, 'at 0.75');
+  close(ratio(1), 1.625, 'at 1');
+  close(ratio(1.25), 1.625, 'at 1.25');
+  close(ratio(undefined), 1.625, 'without --speed-density');
 });
 
 // Sizes of the library before density existed (2.2.0), with a 16px root font size.
@@ -148,16 +177,25 @@ test('density 1 renders the former sizes exactly', () => {
   assert.equal(px(firstTerm(declaration(css, '.speed-table td', 'padding')), 1), 12);
 });
 
-test('no density-scaled text goes under 12px, body text under 14px', () => {
-  const fontSizes = [...allCss.matchAll(/font-size: ([^;]*--speed-density-factor[^;]*);/g)].map(
-    ([, value]) => value,
-  );
+test('no density-scaled text goes under 12px, body text under 14px, table text under 12px', () => {
+  // The table headers, uppercase and bold, are the one exception: 11px (see the next test).
+  const header = declaration(css, '.speed-table th', 'font-size');
+  const fontSizes = [...allCss.matchAll(/font-size: ([^;]*--speed-density-factor[^;]*);/g)]
+    .map(([, value]) => value)
+    .filter((value) => value !== header);
   assert.ok(fontSizes.length >= 10, `only ${fontSizes.length} scaled font sizes`);
   for (const density of [0.75, 0.5, 0]) {
     for (const value of fontSizes) assert.ok(px(value, density) >= 12, `${value} at ${density}`);
     assert.equal(px('var(--speed-font-size)', density), 14);
-    assert.equal(px(declaration(css, '.speed-table', 'font-size'), density), 14);
+    assert.equal(px(declaration(css, '.speed-table', 'font-size'), density), 12);
   }
+});
+
+test('table headers go down to 11px under density 1, and keep 12px at density 1', () => {
+  const header = declaration(css, '.speed-table th', 'font-size');
+  assert.equal(px(header, 1), 12);
+  assert.equal(px(header, undefined), 12);
+  for (const density of [0.85, 0.75, 0.5]) assert.equal(px(header, density), 11);
 });
 
 test('line heights keep their ratio when a font floor holds', () => {

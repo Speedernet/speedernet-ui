@@ -28,6 +28,13 @@ $text-floor: 0.875rem;
   @return calc($value * $factor);
 }
 
+// A length that shrinks faster than the factor under density 1 and follows it above. With the
+// default `$rate` of 1 it shrinks twice as fast (half at the minimum density); 0.5 gives 62.5%
+// at the minimum density. For the inner spacing of dense data, such as table cells.
+@function size-tight($value, $rate: 1) {
+  @return calc($value * ($factor - $rate * max(0, 1 - $factor)));
+}
+
 // A font size scaled by the density factor, never under `$floor`. `$density` replaces the
 // factor, for a size that must depend on `--speed-density` being set.
 @function font($value, $floor: $font-floor, $density: null) {
