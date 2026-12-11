@@ -132,7 +132,11 @@ import {
       </button>
     </div>
     <p class="speed-text-muted">Dernière fermeture : {{ lastClose() }}</p>
-    <speed-dialog #formDialog title="Modifier la réservation" (dismissed)="lastClose.set('Échap')">
+    <speed-dialog
+      #formDialog
+      title="Modifier la réservation"
+      (dismissed)="lastClose.set('Échap ou clic extérieur')"
+    >
       <div class="stack">
         <speed-field label="Date" hint="Format attendu : jj/mm/aaaa.">
           <input speedControl type="text" value="12/03/2026" />
@@ -159,7 +163,11 @@ import {
         Enregistrer
       </button>
     </speed-dialog>
-    <speed-dialog #longDialog title="Règlement des salles" (dismissed)="lastClose.set('Échap')">
+    <speed-dialog
+      #longDialog
+      title="Règlement des salles"
+      (dismissed)="lastClose.set('Échap ou clic extérieur')"
+    >
       @for (n of rules; track n) {
         <p>
           Article {{ n }}. Les salles se réservent au plus 30 jours à l'avance, pour un créneau de
@@ -176,10 +184,18 @@ import {
         J’ai compris
       </button>
     </speed-dialog>
-    <speed-dialog #infoDialog title="Salle Confluence" (dismissed)="lastClose.set('Échap')">
-      <p>Projecteur, tableau blanc, 12 places. Fermez avec Échap.</p>
+    <speed-dialog
+      #infoDialog
+      title="Salle Confluence"
+      (dismissed)="lastClose.set('Échap ou clic extérieur')"
+    >
+      <p>Projecteur, tableau blanc, 12 places. Fermez avec Échap ou d'un clic à l'extérieur.</p>
     </speed-dialog>
-    <speed-dialog #failDialog title="Modifier la réservation" (dismissed)="lastClose.set('Échap')">
+    <speed-dialog
+      #failDialog
+      title="Modifier la réservation"
+      (dismissed)="lastClose.set('Échap ou clic extérieur')"
+    >
       <p>
         L'enregistrement échoue à chaque fois : la notification d'erreur s'affiche au-dessus de la
         fenêtre, qui reste ouverte, et ses boutons restent utilisables.

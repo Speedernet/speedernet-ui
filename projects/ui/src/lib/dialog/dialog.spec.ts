@@ -148,6 +148,42 @@ describe('SpeedDialog', () => {
     expect(host.closed).toBe(1);
   });
 
+  // jsdom lays nothing out: the dialog box is empty at (0, 0), so any point away from it is
+  // on the backdrop.
+  function press(target: Element, x: number, y: number) {
+    const init = { bubbles: true, clientX: x, clientY: y };
+    target.dispatchEvent(new MouseEvent('pointerdown', init));
+    target.dispatchEvent(new MouseEvent('click', init));
+  }
+
+  it('a click on the backdrop does what Escape does', () => {
+    const { host, dialog, open, opener } = setup();
+    open();
+    press(dialog, 200, 200);
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+    expect(host.dismissed).toBe(1);
+    expect(host.closed).toBe(1);
+  });
+
+  it('a click inside the dialog does not close it', () => {
+    const { host, dialog, open, root } = setup();
+    open();
+    press(root.querySelector('#room')!, 200, 200);
+    press(dialog, 0, 0);
+    expect(dialog.open).toBe(true);
+    expect(host.dismissed).toBe(0);
+  });
+
+  it('a press started inside the dialog and released on the backdrop does not close it', () => {
+    const { host, dialog, open, root } = setup();
+    open();
+    root.querySelector('#room')!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 200 }));
+    expect(dialog.open).toBe(true);
+    expect(host.dismissed).toBe(0);
+  });
+
   it('a native close counts as a dismissal and restores focus', () => {
     const { host, dialog, open, opener } = setup();
     open();

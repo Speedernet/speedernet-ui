@@ -23,7 +23,7 @@ const FOCUSABLE =
  * inside. On opening, focus goes to the element marked `autofocus`, else the first focusable
  * element of the content, else the dialog itself, so a long text is read from its start rather
  * than from the actions. Focus returns to the previously focused element on any close.
- * Escape closes it and emits `dismissed`.
+ * Escape, or a click on the dimmed page around it, closes it and emits `dismissed`.
  */
 @Component({
   selector: 'speed-dialog',
@@ -36,6 +36,8 @@ const FOCUSABLE =
       tabindex="-1"
       [attr.aria-labelledby]="titleId"
       (cancel)="onCancel($event)"
+      (pointerdown)="onPointerDown($event)"
+      (click)="onClick($event)"
       (close)="onNativeClose()"
     >
       <h2 class="speed-dialog-title" [id]="titleId">{{ title() }}</h2>
@@ -50,7 +52,10 @@ export class SpeedDialog {
 
   /** Emitted on every close, whatever its cause. */
   readonly closed = output<void>();
-  /** Emitted when the user closes the dialog without an action: Escape or a native close. */
+  /**
+   * Emitted when the user closes the dialog without an action: Escape, a click outside it or a
+   * native close.
+   */
   readonly dismissed = output<void>();
 
   protected readonly titleId = `speed-dialog-title-${nextId++}`;
@@ -59,6 +64,9 @@ export class SpeedDialog {
   private previouslyFocused: HTMLElement | null = null;
   // True while a close we initiated is waiting for its `close` event.
   private closingByUs = false;
+  // True when the current press started on the backdrop: a text selection dragged from inside
+  // the dialog and released outside must not close it.
+  private pressedOnBackdrop = false;
   // Lets the toasts follow the topmost open dialog, outside of which the page is inert.
   private readonly modals = inject(SpeedModalStack);
 
@@ -98,8 +106,18 @@ export class SpeedDialog {
   /** Escape: handle it ourselves instead of letting the browser close silently. */
   protected onCancel(event: Event): void {
     event.preventDefault();
-    this.close();
-    this.dismissed.emit();
+    this.dismiss();
+  }
+
+  protected onPointerDown(event: PointerEvent): void {
+    this.pressedOnBackdrop = this.isOnBackdrop(event);
+  }
+
+  /** A click on the backdrop does what Escape does. */
+  protected onClick(event: MouseEvent): void {
+    const pressedOnBackdrop = this.pressedOnBackdrop;
+    this.pressedOnBackdrop = false;
+    if (pressedOnBackdrop && this.isOnBackdrop(event)) this.dismiss();
   }
 
   /** Safety net: the dialog was closed natively (form method="dialog", repeated Escape...). */
@@ -110,6 +128,26 @@ export class SpeedDialog {
     }
     this.finish();
     this.dismissed.emit();
+  }
+
+  private dismiss(): void {
+    if (!this.isOpen) return;
+    this.close();
+    this.dismissed.emit();
+  }
+
+  // The backdrop belongs to the `<dialog>` element: a click there targets the dialog itself,
+  // outside its box. A keyboard click (Enter on a button) targets the button, never the dialog.
+  private isOnBackdrop(event: MouseEvent): boolean {
+    const dialog = this.dialog().nativeElement;
+    if (event.target !== dialog) return false;
+    const box = dialog.getBoundingClientRect();
+    return (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    );
   }
 
   private finish(): void {

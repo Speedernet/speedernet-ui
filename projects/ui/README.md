@@ -92,7 +92,7 @@ Three CSS variables set widths without overriding the library styles. Set them o
 
 Dialogs and toasts stay full width on phone, minus their side margins.
 
-**Dialogs**: the default width holds two columns of fields, `speed-select` included. The two-column layout is up to the application, from the `tablet` breakpoint:
+**Dialogs**: Escape and a click on the dimmed page around the dialog both close it and emit `dismissed` (`cancelled` for `speed-confirm-dialog`). The default width holds two columns of fields, `speed-select` included. The two-column layout is up to the application, from the `tablet` breakpoint:
 
 ```html
 <speed-dialog title="Nouvelle facture" style="--speed-dialog-max-width: 720px">
@@ -137,7 +137,7 @@ Default UI texts (for example `Annuler`, `Se déconnecter`) are in French; most 
 
 ## Density
 
-The library is airy by default. For management screens that show a lot of data, one factor, `--speed-density` (1 by default), scales spacing (`--space-*` and component padding), control heights (fields, selects, buttons, `speed-action-menu`, menus, badges, cards, dialogs, `.speed-table` cells) and font sizes (body text, headings, table cells and headers, labels, hints, badges, toasts) at once. Sizes stay in `rem`, so the browser zoom and text size still apply.
+The library is airy by default. For management screens that show a lot of data, one factor, `--speed-density` (1 by default), scales spacing (`--space-*` and component padding), control heights (fields, selects, buttons, `speed-action-menu`, menus, badges, cards, dialogs, `.speed-table` cells) and font sizes (body text, headings, table cells and headers, labels, hints, badges, toasts) at once. Sizes stay in `rem`, so the browser zoom and text size still apply. Under density 1, `.speed-table` tightens faster: at the minimum density its cell padding is halved, its line height drops to 1.25 and its cell text goes down to 12px (14px for the rest of the body text); the column headers keep a little more vertical padding and their uppercase text goes down to 11px.
 
 For the whole application:
 
@@ -161,7 +161,7 @@ For one area, put a density class on its container: a custom property is compute
 Safeguards (WCAG 2.1 AA):
 
 - The factor is bounded to 0.75–1.25.
-- No text goes under 12px (0.75rem), body text and table cells under 14px (0.875rem); line heights keep their proportions.
+- No text goes under 12px (0.75rem), body text under 14px (0.875rem); table cells go down to 12px and table headers to 11px; line heights keep their proportions.
 - On a touch screen (`pointer: coarse`), buttons, fields, menu items and other targets stay at least 44px high, whatever the factor (with a mouse, the smallest is 30px).
 - Colors, contrasts and focus outlines do not change.
 - `speed-app-header` and `speed-tooltip` keep their size.
