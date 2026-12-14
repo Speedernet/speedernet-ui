@@ -177,8 +177,8 @@ test('density 1 renders the former sizes exactly', () => {
   assert.equal(px(firstTerm(declaration(css, '.speed-table td', 'padding')), 1), 12);
 });
 
-test('no density-scaled text goes under 12px, body text under 14px, table text under 12px', () => {
-  // The table headers, uppercase and bold, are the one exception: 11px (see the next test).
+test('no density-scaled text goes under 12px, body text under 14px, table text under 13px', () => {
+  // The table headers, uppercase and bold, are the one exception: 10px (see the next test).
   const header = declaration(css, '.speed-table th', 'font-size');
   const fontSizes = [...allCss.matchAll(/font-size: ([^;]*--speed-density-factor[^;]*);/g)]
     .map(([, value]) => value)
@@ -187,15 +187,16 @@ test('no density-scaled text goes under 12px, body text under 14px, table text u
   for (const density of [0.75, 0.5, 0]) {
     for (const value of fontSizes) assert.ok(px(value, density) >= 12, `${value} at ${density}`);
     assert.equal(px('var(--speed-font-size)', density), 14);
-    assert.equal(px(declaration(css, '.speed-table', 'font-size'), density), 12);
+    assert.equal(px(declaration(css, '.speed-table', 'font-size'), density), 13);
   }
 });
 
-test('table headers go down to 11px under density 1, and keep 12px at density 1', () => {
+test('table headers go down to 10px under density 1, and keep 12px at density 1', () => {
   const header = declaration(css, '.speed-table th', 'font-size');
   assert.equal(px(header, 1), 12);
   assert.equal(px(header, undefined), 12);
-  for (const density of [0.85, 0.75, 0.5]) assert.equal(px(header, density), 11);
+  close(px(header, 0.85), 12 * 0.85, 'at 0.85');
+  for (const density of [0.75, 0.5]) assert.equal(px(header, density), 10);
 });
 
 test('line heights keep their ratio when a font floor holds', () => {
