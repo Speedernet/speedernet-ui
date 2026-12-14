@@ -49,20 +49,20 @@ input[type='radio'] {
 }
 
 // Under density 1 the cells tighten faster than the rest of the page: at the minimum density
-// their padding is halved and the lines go from 1.625 to 1.25. Their text goes down to 12px.
-// The headers keep more vertical room (62.5%) and their uppercase bold text goes down to 11px,
-// so they stay airy without dominating the data.
+// their padding is halved and the lines go from 1.625 to 1.25. Their text goes down to 13px,
+// the smallest size that keeps the data easy to read. The headers keep more vertical room
+// (62.5%) and their uppercase bold text, read at a glance, goes down to 10px.
 .speed-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: density.font(0.9375rem);
+  font-size: density.font(0.9375rem, 0.8125rem);
   line-height: clamp(1.25, calc(1.625 - 1.5 * (1 - var(--speed-density-factor))), 1.625);
 
   th {
     padding: density.size-tight(1rem, 0.5) density.size-tight(1.5rem);
     background: var(--color-text);
     color: var(--color-on-dark);
-    font-size: density.font(0.75rem, 0.6875rem);
+    font-size: density.font(0.75rem, 0.625rem);
     font-weight: 800;
     letter-spacing: 0.08em;
     text-align: left;
