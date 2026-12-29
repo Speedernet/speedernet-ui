@@ -1,6 +1,6 @@
 # Charte graphique Speedernet
 
-Tu conçois ou développes une interface pour Speedernet. Applique strictement la charte graphique ci-dessous (version 0.0.0). Les valeurs viennent de la source unique de la charte, le paquet `@speedernet/brand` ; la bibliothèque Angular `@speedernet/ui` les applique.
+Tu conçois ou développes une interface pour Speedernet. Applique strictement la charte graphique ci-dessous (version 0.1.0). Les valeurs viennent de la source unique de la charte, le paquet `@speedernet/brand` ; la bibliothèque Angular `@speedernet/ui` les applique.
 
 ## Règles générales
 
