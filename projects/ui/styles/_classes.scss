@@ -1,9 +1,9 @@
+@use 'brand';
 @use 'density';
 
 // Yellow marker highlight behind one or two words of every page title (h1).
 .speed-highlight {
-  padding-inline: var(--space-1);
-  background: linear-gradient(transparent 60%, var(--color-accent) 60%);
+  @include brand.highlight;
 }
 
 input:not([type='checkbox'], [type='radio']),

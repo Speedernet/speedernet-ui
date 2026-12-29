@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { type ColorToken, frenchNumber, styleGuide } from '@speedernet/brand';
 import {
   SpeedButton,
   SpeedControl,
@@ -18,14 +18,7 @@ import {
   SpeedTooltip,
 } from '@speedernet/ui';
 import { SwatchInfo, swatchInfo } from './color';
-import { readStyleGuide } from './style-guide/style-guide';
-import { creationPrompt } from './style-guide/style-guide-prompt';
-
-interface ContrastPair {
-  pair: string;
-  ratio: string;
-  usage: string;
-}
+import { creationPrompt } from './style-guide/creation-prompt';
 
 @Component({
   selector: 'demo-foundations-page',
@@ -62,8 +55,8 @@ interface ContrastPair {
       </speed-field>
       <p class="speed-text-muted">
         Le prompt copié reprend votre idée, puis demande à l’agent de suivre la charte graphique
-        publiée sur cette démonstration. Votre agent doit être installé et équipé d'un navigateur
-        (par exemple une session Claude Code sur l'application desktop).
+        publiée sur cette démonstration. Votre agent doit pouvoir ouvrir une adresse web (par
+        exemple une session Claude Code sur l'application desktop).
       </p>
       <button speedDialogActions speedButton type="button" (click)="dialog().close()">
         Annuler
@@ -108,7 +101,7 @@ interface ContrastPair {
       <div class="scale">
         @for (step of steps; track step) {
           @let token = scale + '-' + step;
-          @let info = infos()[token];
+          @let info = infos[token];
           <div class="scale__step">
             <speed-tooltip class="copy-color-tooltip" [text]="tooltipText(token)">
               <button
@@ -150,10 +143,14 @@ interface ContrastPair {
           </tr>
         </thead>
         <tbody>
-          @for (p of pairs; track p.pair) {
+          @for (p of contrasts; track $index) {
             <tr>
-              <td>{{ p.pair }}</td>
-              <td>{{ p.ratio }}</td>
+              <td>
+                {{ p.foreground.label }} ({{ p.foreground.hex }}) sur {{ p.background.label }} ({{
+                  p.background.hex
+                }})
+              </td>
+              <td>{{ ratioLabel(p.ratio) }}</td>
               <td>{{ p.usage }}</td>
             </tr>
           }
@@ -200,7 +197,7 @@ export class FoundationsPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly generating = signal(false);
 
-  /** Builds the style guide PDF from the tokens currently applied to the page and downloads it. */
+  /** Builds the style guide PDF from the brand tokens and downloads it. */
   protected async downloadPdf(): Promise<void> {
     this.generating.set(true);
     try {
@@ -209,8 +206,7 @@ export class FoundationsPage {
         import('./style-guide/style-guide-pdf'),
         import('./style-guide/pdf-fonts'),
       ]);
-      const guide = readStyleGuide(document);
-      const bytes = styleGuidePdf(guide, await loadPdfFonts(guide.fontFamily));
+      const bytes = styleGuidePdf(styleGuide, await loadPdfFonts(styleGuide.fontFamily));
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
@@ -269,34 +265,37 @@ export class FoundationsPage {
   protected isAnchor(scale: string, step: number): boolean {
     return this.anchors.includes(`${scale}-${step}`);
   }
-  /** Token values read from the page styles, e.g. { 'cyan-400': 'oklch(76.1% 0.129 205.7)' }
-   * (scale steps and brand colors, without the leading "--"). */
-  protected readonly values = signal<Record<string, string>>({});
-  protected readonly infos = computed(() => {
-    const infos: Record<string, SwatchInfo | null> = {};
-    for (const [token, value] of Object.entries(this.values())) infos[token] = swatchInfo(value);
-    return infos;
-  });
-  /** Rounded down so that a ratio just under a WCAG threshold never reads as reaching it. */
+  /** Hex value and readable text color of the scale steps and brand colors, by token name without
+   * the leading "--", e.g. "cyan-400". */
+  protected readonly infos: Record<string, SwatchInfo | undefined> = Object.fromEntries(
+    [
+      ...styleGuide.scales.flatMap((scale) => scale.steps.map((s) => s.token)),
+      ...styleGuide.brand,
+      ...styleGuide.interface,
+    ].map((token: ColorToken) => {
+      const info = swatchInfo(token.value);
+      return [token.name.slice(2), info ? { ...info, hex: token.hex } : undefined];
+    }),
+  );
   protected ratioLabel(ratio: number): string {
-    return `${(Math.floor(ratio * 10) / 10).toFixed(1).replace('.', ',')}:1`;
+    return `${frenchNumber(ratio)}:1`;
   }
 
   /** Token whose hex value was just copied; its tooltip says "Copié" for a moment. */
   protected readonly copied = signal<string | null>(null);
   protected readonly copiedMessage = computed(() => {
     const token = this.copied();
-    return token ? `${this.infos()[token]?.hex} copié dans le presse-papiers` : '';
+    return token ? `${this.infos[token]?.hex} copié dans le presse-papiers` : '';
   });
   private copiedTimer?: ReturnType<typeof setTimeout>;
 
   protected tooltipText(token: string): string {
-    const hex = this.infos()[token]?.hex ?? '';
+    const hex = this.infos[token]?.hex ?? '';
     return this.copied() === token ? `${hex} copié` : `Copier ${hex}`;
   }
 
   protected async copy(token: string): Promise<void> {
-    const hex = this.infos()[token]?.hex;
+    const hex = this.infos[token]?.hex;
     if (!hex) return;
     try {
       await navigator.clipboard.writeText(hex);
@@ -308,42 +307,7 @@ export class FoundationsPage {
     this.copiedTimer = setTimeout(() => this.copied.set(null), 1500);
   }
 
-  constructor() {
-    afterNextRender(() => {
-      const style = getComputedStyle(document.documentElement);
-      const values: Record<string, string> = {};
-      // Brand tokens point to a scale step; the browser resolves the var() to its OKLCH value.
-      for (const { token } of this.brand) {
-        values[token.slice(2)] = style.getPropertyValue(token).trim();
-      }
-      for (const scale of this.scales) {
-        for (const step of this.steps) {
-          values[`${scale}-${step}`] = style.getPropertyValue(`--${scale}-${step}`).trim();
-        }
-      }
-      this.values.set(values);
-    });
-  }
   protected readonly spaces = [1, 2, 3, 4, 5, 6];
   protected readonly radii = ['--radius', '--radius-lg', '--radius-pill'];
-  protected readonly pairs: ContrastPair[] = [
-    { pair: 'Texte --color-text (#313131) sur blanc', ratio: '13,0:1', usage: 'Texte courant' },
-    {
-      pair: 'Texte secondaire --color-text-muted (#5e5e5e) sur blanc',
-      ratio: '6,5:1',
-      usage: 'Aides, mentions',
-    },
-    { pair: 'Blanc sur --color-danger', ratio: '5,2:1', usage: 'Bouton de suppression' },
-    {
-      pair: 'Texte sur teintes cyan et jaune',
-      ratio: '≥ 9,8:1',
-      usage: 'Messages, badges, bandeaux',
-    },
-    { pair: 'Bordure de champ (gray-600)', ratio: '3,4:1', usage: 'Contour des champs' },
-    {
-      pair: 'Texte --color-text sur --color-accent (#ffe44b)',
-      ratio: '10,2:1',
-      usage: 'Surlignage des titres, badges jaunes',
-    },
-  ];
+  protected readonly contrasts = styleGuide.contrasts;
 }

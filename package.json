@@ -4,13 +4,16 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve demo",
+    "generate:brand": "node projects/brand/scripts/generate.ts",
+    "build:brand": "tsc -p projects/brand/tsconfig.json",
     "build:ui": "ng build ui",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "npm run test:styles && ng test ui --watch=false && ng test demo --watch=false",
+    "test": "npm run test:brand && npm run test:styles && ng test ui --watch=false && ng test demo --watch=false",
     "format": "prettier --write .",
+    "test:brand": "node --test \"projects/brand/test/*.test.ts\"",
     "test:styles": "node --test \"projects/ui/styles/*.test.mjs\"",
-    "version-packages": "changeset version && prettier --write projects/ui/CHANGELOG.md"
+    "version-packages": "changeset version && npm run generate:brand && prettier --write \"projects/*/CHANGELOG.md\""
   },
   "private": true,
   "packageManager": "npm@11.12.1",
@@ -37,6 +40,7 @@
     "vitest": "^5.0.0"
   },
   "workspaces": [
+    "projects/brand",
     "projects/ui"
   ],
   "engines": {

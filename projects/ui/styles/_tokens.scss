@@ -1,127 +1,12 @@
+@use 'brand';
 @use 'density';
 
-// Design tokens of the Speedernet design system (brand colors taken from speedernet.com).
-// Components must only use these variables; see the design-system-speedernet skill.
-// Color scales are in OKLCH.
-// Cyan, yellow and red come from a scale generator: each one is centred on its brand color at
-// step 500, with lighter steps up to L 95 % at 50 and darker steps down to 950. A given step
-// therefore has a different lightness from one of these scales to another.
-// Night and gray share a lightness grid (50 = L 97.5 %, 100 = 95, 200 = 91.5, 300 = 84,
-// 400 = 76.1, 500 = 69.9, 600 = 63.6, 700 = 52.8, 800 = 42, 900 = 31.3, 950 = 22.7) that holds
-// the text gray at gray-900 and the night brand color at night-950.
+// Design tokens of the library. The brand ones (colors, font, radii, shadows, spacing) come from
+// projects/brand through _brand.scss, a generated file; the ones declared here only concern the
+// components. Components must only use these variables.
 :root {
-  // Cyan scale
-  --cyan-50: oklch(95% 0.05 205.728);
-  --cyan-100: oklch(91.2% 0.089 205.728);
-  --cyan-200: oklch(87.4% 0.129 205.728);
-  --cyan-300: oklch(83.6% 0.142 205.728);
-  --cyan-400: oklch(79.9% 0.135 205.728);
-  --cyan-500: oklch(76.1% 0.129 205.728); // brand cyan #0dc8d9
-  --cyan-600: oklch(68.1% 0.115 205.728);
-  --cyan-700: oklch(60.1% 0.102 205.728);
-  --cyan-800: oklch(52.1% 0.088 205.728);
-  --cyan-900: oklch(44.1% 0.075 205.728);
-  --cyan-950: oklch(36.1% 0.061 205.728);
+  @include brand.tokens;
 
-  // Yellow scale
-  --yellow-50: oklch(95% 0.1 98.959);
-  --yellow-100: oklch(94.3% 0.113 98.959);
-  --yellow-200: oklch(93.6% 0.127 98.959);
-  --yellow-300: oklch(92.9% 0.14 98.959);
-  --yellow-400: oklch(92.2% 0.153 98.959);
-  --yellow-500: oklch(91.5% 0.166 98.959); // brand yellow #ffe44b
-  --yellow-600: oklch(83.5% 0.173 98.959);
-  --yellow-700: oklch(75.5% 0.156 98.959);
-  --yellow-800: oklch(67.5% 0.139 98.959);
-  --yellow-900: oklch(59.5% 0.123 98.959);
-  --yellow-950: oklch(51.5% 0.106 98.959);
-
-  // Red scale
-  --red-50: oklch(95% 0.023 25.283);
-  --red-100: oklch(88.7% 0.054 25.283);
-  --red-200: oklch(82.4% 0.09 25.283);
-  --red-300: oklch(76.1% 0.13 25.283);
-  --red-400: oklch(69.8% 0.176 25.283);
-  --red-500: oklch(63.6% 0.229 25.283); // brand red #f7343a
-  --red-600: oklch(55.6% 0.207 25.283);
-  --red-700: oklch(47.6% 0.177 25.283);
-  --red-800: oklch(39.6% 0.147 25.283);
-  --red-900: oklch(31.6% 0.117 25.283);
-  --red-950: oklch(23.6% 0.088 25.283);
-
-  // Night scale (blue-tinted gray)
-  --night-50: oklch(97.5% 0.003 270.8);
-  --night-100: oklch(95% 0.005 270.8);
-  --night-200: oklch(91.5% 0.008 270.8);
-  --night-300: oklch(84% 0.011 270.8);
-  --night-400: oklch(76.1% 0.012 270.8);
-  --night-500: oklch(69.9% 0.012 270.8);
-  --night-600: oklch(63.6% 0.012 270.8);
-  --night-700: oklch(52.8% 0.011 270.8);
-  --night-800: oklch(42% 0.01 270.8);
-  --night-900: oklch(31.3% 0.007 270.8);
-  --night-950: oklch(22.7% 0.012 270.8); // night brand color #1a1c22
-
-  // Gray scale
-  --gray-50: oklch(97.5% 0 0);
-  --gray-100: oklch(95% 0 0);
-  --gray-200: oklch(91.5% 0 0);
-  --gray-300: oklch(84% 0 0);
-  --gray-400: oklch(76.1% 0 0);
-  --gray-500: oklch(69.9% 0 0);
-  --gray-600: oklch(63.6% 0 0);
-  --gray-700: oklch(52.8% 0 0);
-  --gray-800: oklch(42% 0 0);
-  --gray-900: oklch(31.3% 0 0); // main text gray #313131
-  --gray-950: oklch(22.7% 0 0);
-
-  // Brand colors: each one references its anchored scale step
-  --color-text: var(--gray-900); // #313131
-  --color-night: var(--night-950); // #1a1c22
-  --color-primary: var(--cyan-500); // #0dc8d9
-  --color-accent: var(--yellow-500); // #ffe44b
-  --color-brand: var(--red-500); // #f7343a
-
-  // Interface
-  --color-background: oklch(98.2% 0 0); // #f9f9f9
-  --color-surface: oklch(100% 0 0);
-  --color-on-dark: oklch(100% 0 0);
-  --color-text-muted: oklch(48.2% 0 0); // #5e5e5e
-  --color-border: oklch(92.2% 0 0); // #e5e5e5
-  --color-border-strong: var(--gray-600);
-  --color-danger: var(--red-600);
-  --color-disabled: var(--color-border);
-  // Modal backdrop: the night color (#1a1c22) at 60% opacity
-  --color-backdrop: rgb(26 28 34 / 60%);
-
-  // Tints: solid scale steps for badge and message backgrounds and borders
-  --tint-primary: var(--cyan-100);
-  --tint-primary-border: var(--cyan-300);
-  --tint-primary-subtle: var(--cyan-50);
-  --tint-accent: var(--yellow-50);
-  --tint-accent-border: var(--yellow-200);
-  --tint-brand: var(--red-100);
-  --tint-brand-border: var(--red-200);
-  --tint-neutral: var(--gray-100);
-  --tint-neutral-border: var(--gray-300);
-  --tint-highlight: var(--tint-neutral);
-
-  --font-family-base: 'Mulish', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  --radius: 10px;
-  --radius-lg: 30px;
-  --radius-pill: 999px;
-  --shadow-button: 10px 10px 20px #c0cfe3;
-  // Button hover: soft drop shadow under the lifted button (night-gray at 22%)
-  --shadow-button-hover: 0 1rem 2.5rem rgb(49 49 49 / 22%);
-  // Button hover: diagonal light sweep over the primary button
-  --sheen-button: linear-gradient(
-    115deg,
-    transparent 25%,
-    rgb(255 255 255 / 20%) 50%,
-    transparent 75%
-  );
-  --shadow-message: 10px 10px 20px #e3eaf3;
   // Edge of the sticky actions column of .speed-table, over the cells scrolling under it.
   --speed-table-sticky-shadow: -8px 0 12px -8px rgb(49 49 49 / 22%);
   // Hovered .speed-table row: translucent layer darkening the row background (night-gray at 6%).
@@ -133,12 +18,12 @@
 #{density.$scopes} {
   --speed-density-factor: clamp(#{density.$min}, var(--speed-density, 1), #{density.$max});
 
-  --space-1: #{density.size(0.25rem)};
-  --space-2: #{density.size(0.5rem)};
-  --space-3: #{density.size(1rem)};
-  --space-4: #{density.size(1.5rem)};
-  --space-5: #{density.size(2rem)};
-  --space-6: #{density.size(3rem)};
+  --space-1: #{density.size(brand.$space-1)};
+  --space-2: #{density.size(brand.$space-2)};
+  --space-3: #{density.size(brand.$space-3)};
+  --space-4: #{density.size(brand.$space-4)};
+  --space-5: #{density.size(brand.$space-5)};
+  --space-6: #{density.size(brand.$space-6)};
 
   // Body text, set on body and on density containers. Without a `--speed-density` set by the
   // application, this token is invalid on purpose: body then keeps inheriting its size as before

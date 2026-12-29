@@ -1,0 +1,92 @@
+{
+  "associations": [
+    {
+      "foreground": "--color-text",
+      "background": "--color-surface",
+      "minimum": 4.5,
+      "usage": "Texte courant"
+    },
+    {
+      "foreground": "--color-text",
+      "background": "--color-background",
+      "minimum": 4.5,
+      "usage": "Texte sur le fond de page"
+    },
+    {
+      "foreground": "--color-text-muted",
+      "background": "--color-surface",
+      "minimum": 4.5,
+      "usage": "Aides, mentions"
+    },
+    {
+      "foreground": "--color-text-muted",
+      "background": "--color-background",
+      "minimum": 4.5,
+      "usage": "Mentions sur le fond de page"
+    },
+    {
+      "foreground": "--color-on-dark",
+      "background": "--color-text",
+      "minimum": 4.5,
+      "usage": "Bouton principal, en-têtes de tableau"
+    },
+    {
+      "foreground": "--color-on-dark",
+      "background": "--color-night",
+      "minimum": 4.5,
+      "usage": "Bouton principal au survol, fonds sombres"
+    },
+    {
+      "foreground": "--color-on-dark",
+      "background": "--color-danger",
+      "minimum": 4.5,
+      "usage": "Bouton de suppression"
+    },
+    {
+      "foreground": "--color-text",
+      "background": "--color-accent",
+      "minimum": 4.5,
+      "usage": "Surlignage des titres, badges jaunes"
+    },
+    {
+      "foreground": "--color-text",
+      "background": "--tint-primary",
+      "minimum": 4.5,
+      "usage": "Messages et badges d’information"
+    },
+    {
+      "foreground": "--color-text",
+      "background": "--tint-accent",
+      "minimum": 4.5,
+      "usage": "Messages d’avertissement"
+    },
+    {
+      "foreground": "--color-text",
+      "background": "--tint-brand",
+      "minimum": 4.5,
+      "usage": "Messages d’erreur"
+    },
+    {
+      "foreground": "--color-text",
+      "background": "--tint-neutral",
+      "minimum": 4.5,
+      "usage": "Badges neutres"
+    },
+    {
+      "foreground": "--color-border-strong",
+      "background": "--color-surface",
+      "minimum": 3,
+      "usage": "Contour des champs (élément graphique)"
+    },
+    {
+      "foreground": "--color-danger",
+      "background": "--color-surface",
+      "minimum": 4.5,
+      "usage": "Texte et bordure d’erreur"
+    }
+  ],
+  "highlight": {
+    "padding-inline": "var(--space-1)",
+    "background": "linear-gradient(transparent 60%, var(--color-accent) 60%)"
+  }
+}

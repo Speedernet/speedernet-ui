@@ -1,0 +1,3 @@
+# Written by `npm run generate:brand`
+projects/brand/generated/
+projects/ui/styles/_brand.scss

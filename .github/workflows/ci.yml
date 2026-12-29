@@ -44,5 +44,8 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Build the brand package
+        run: npm run build:brand
+
       - name: Build the library
         run: npm run build:ui
