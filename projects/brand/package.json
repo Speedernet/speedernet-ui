@@ -1,6 +1,6 @@
 {
   "name": "@speedernet/brand",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Speedernet's brand as data: design tokens, color rules, fonts and logos.",
   "license": "UNLICENSED",
   "type": "module",
