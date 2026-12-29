@@ -53,6 +53,16 @@
               {
                 "glob": "**/*",
                 "input": "projects/demo/public"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/brand/generated",
+                "output": "charte"
+              },
+              {
+                "glob": "tokens.json",
+                "input": "projects/brand/src",
+                "output": "charte"
               }
             ],
             "styles": ["projects/demo/src/styles.scss"]

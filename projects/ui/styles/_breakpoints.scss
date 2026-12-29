@@ -1,11 +1,12 @@
 @use 'sass:map';
+@use 'brand';
 
 // Shared breakpoints (see docs/conventions.md). Mobile-first: styles target small screens,
 // then widen with `@include bp.from(tablet) { ... }`.
 $breakpoints: (
-  tablet: 600px,
-  desktop: 960px,
-  wide: 1280px,
+  tablet: brand.$breakpoint-tablet,
+  desktop: brand.$breakpoint-desktop,
+  wide: brand.$breakpoint-wide,
 );
 
 @mixin from($name) {

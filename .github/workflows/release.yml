@@ -1,5 +1,5 @@
 # Versioning and publishing, following https://changesets.dev/guide/automating (token-based publishing).
-# - Pending changesets: open or update the "chore: release @speedernet/ui" pull request.
+# - Pending changesets: open or update the "chore: release packages" pull request.
 # - No pending changesets and an unpublished version: publish it to Verdaccio, push the git tag
 #   and create the GitHub release.
 name: Release
@@ -45,8 +45,8 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Build the library
-        run: npm run build:ui
+      - name: Build the packages
+        run: npm run build:brand && npm run build:ui
 
       - name: Select Changesets mode
         id: select-mode
@@ -87,8 +87,8 @@ jobs:
         uses: changesets/action/version@v2.1.2
         with:
           script: npm run version-packages
-          pr-title: 'chore: release @speedernet/ui'
-          commit-message: 'chore: release @speedernet/ui'
+          pr-title: 'chore: release packages'
+          commit-message: 'chore: release packages'
 
   publish:
     if: needs.select-mode.outputs.mode == 'publish'
@@ -112,9 +112,10 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.VERDACCIO_TOKEN }}
 
-      # `changeset publish` publishes dist/ui (publishConfig.directory in projects/ui/package.json)
-      - name: Build the library
-        run: npm run build:ui
+      # `changeset publish` publishes projects/brand, and dist/ui for the library
+      # (publishConfig.directory in projects/ui/package.json)
+      - name: Build the packages
+        run: npm run build:brand && npm run build:ui
 
       # ng-packagr copies publishConfig.directory into the built manifest, where npm doesn't know it
       - name: Remove publishConfig.directory from the published manifest

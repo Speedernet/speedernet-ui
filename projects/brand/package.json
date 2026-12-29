@@ -1,0 +1,26 @@
+{
+  "name": "@speedernet/brand",
+  "version": "0.0.0",
+  "description": "Speedernet's brand as data: design tokens, color rules, fonts and logos.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "publishConfig": {
+    "registry": "https://verdaccio.speedernet.io"
+  },
+  "files": [
+    "dist",
+    "generated",
+    "assets"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.json": "./dist/tokens.json",
+    "./tokens.css": "./generated/tokens.css",
+    "./charte.md": "./generated/charte.md",
+    "./assets/*": "./assets/*"
+  }
+}

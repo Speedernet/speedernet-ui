@@ -1,7 +1,7 @@
 // Lays the style guide out as an A4 PDF document: brand colors, interface colors and tints,
 // scales, contrasts, typography, spacing, radii and shadows, all from the current tokens.
+import { type ColorToken, frenchNumber, type StyleGuide, toPx } from '@speedernet/brand';
 import { FontWeight, PAGE_HEIGHT, PAGE_WIDTH, PdfFonts, PdfWriter, Rgb } from './pdf-writer';
-import { ColorToken, frenchNumber, StyleGuide, toPx } from './style-guide';
 
 const MARGIN = 40;
 const CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN;
@@ -64,14 +64,13 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
   pdf.rect(0, 120, PAGE_WIDTH, 4, { fill: primary });
   pdf.text(MARGIN, 34, 'Charte graphique', { size: 28, weight: 800, color: WHITE });
   pdf.rect(MARGIN, 72, pdf.width('Charte graphique', 28, 800), 3, { fill: accent });
-  const date = guide.generatedAt.toLocaleDateString('fr-FR', { dateStyle: 'long' });
-  pdf.text(MARGIN, 86, `Speedernet · @speedernet/ui · état du ${date}`, {
+  pdf.text(MARGIN, 86, `Speedernet · @speedernet/brand · version ${guide.version}`, {
     size: 10,
     color: WHITE,
   });
   y = 144;
   paragraph(
-    `Couleurs, typographie, espacements, arrondis et ombres de l’écosystème Speedernet, lus dans les variables CSS (tokens) de la bibliothèque @speedernet/ui. Police : ${guide.fontFamily}. Les interfaces n’utilisent que ces tokens, jamais de valeur en dur.`,
+    `Couleurs, typographie, espacements, arrondis et ombres de l’écosystème Speedernet, lus dans la source unique de la charte, le paquet @speedernet/brand. Police : ${guide.fontFamily}. Les interfaces n’utilisent que ces tokens, jamais de valeur en dur.`,
     10,
   );
 
@@ -83,10 +82,10 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
     if (col === 0 && i > 0) y += 118;
     if (col === 0) ensure(118);
     const x = MARGIN + col * (cardWidth + 12);
-    pdf.rect(x, y, cardWidth, 54, { fill: c.rgb ?? WHITE, stroke: border, radius });
+    pdf.rect(x, y, cardWidth, 54, { fill: c.rgb, stroke: border, radius });
     label(x, y + 60, c.label, 9, true);
     label(x, y + 73, c.name, 7, false, muted);
-    label(x, y + 83, c.hex ?? '', 8, true);
+    label(x, y + 83, c.hex, 8, true);
     label(x, y + 94, c.reference ? `var(${c.reference})` : c.value, 6, false, muted);
   });
   y += 118;
@@ -100,10 +99,10 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
       const lines = pdf.wrap(c.role, 210, 7);
       const height = Math.max(24, 12 + lines.length * 9);
       ensure(height);
-      pdf.rect(MARGIN, y, 30, 18, { fill: c.rgb ?? WHITE, stroke: border, radius: 4 });
+      pdf.rect(MARGIN, y, 30, 18, { fill: c.rgb, stroke: border, radius: 4 });
       label(MARGIN + 40, y, c.label, 8, true);
       label(MARGIN + 40, y + 10, c.name, 7, false, muted);
-      label(MARGIN + 170, y, c.hex ?? '-', 8, true);
+      label(MARGIN + 170, y, c.hex, 8, true);
       label(MARGIN + 170, y + 10, c.reference ? `var(${c.reference})` : c.value, 6, false, muted);
       lines.forEach((line, i) => label(MARGIN + 305, y + i * 9, line, 7));
       y += height;
@@ -132,10 +131,10 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
       if (s.step === scale.anchor) {
         pdf.rect(x - 2, y - 2, width + 4, 48, { stroke: text, lineWidth: 1.5, radius: 6 });
       }
-      pdf.rect(x, y, width, 44, { fill: s.token.rgb ?? WHITE, radius: 4 });
+      pdf.rect(x, y, width, 44, { fill: s.token.rgb, radius: 4 });
       label(x + 4, y + 4, String(s.step), 7, true, ink);
       label(x + 4, y + 24, 'Aa', 11, true, ink);
-      label(x, y + 50, s.token.hex ?? '', 6.5, true);
+      label(x, y + 50, s.token.hex, 6.5, true);
       label(x, y + 59, `${frenchNumber(s.ratio)}:1`, 6, false, muted);
     });
     y += 78;
@@ -148,8 +147,8 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
   );
   for (const p of guide.contrasts) {
     ensure(34);
-    pdf.rect(MARGIN, y, 46, 26, { fill: p.background.rgb!, stroke: border, radius: 4 });
-    label(MARGIN + 13, y + 7, 'Aa', 11, true, p.foreground.rgb!);
+    pdf.rect(MARGIN, y, 46, 26, { fill: p.background.rgb, stroke: border, radius: 4 });
+    label(MARGIN + 13, y + 7, 'Aa', 11, true, p.foreground.rgb);
     label(MARGIN + 56, y + 2, `${p.foreground.name} sur ${p.background.name}`, 8, true);
     label(
       MARGIN + 56,
@@ -193,41 +192,39 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
     );
     y += 16;
   }
-  if (guide.highlight) {
-    ensure(40);
-    const sample = 'Mot surligné';
-    pdf.rect(MARGIN - 3, y + 9, pdf.width(sample, 16, 800) + 6, 9, { fill: accent });
-    pdf.text(MARGIN, y, sample, { size: 16, weight: 800, color: text });
-    y += 24;
-    const css = Object.entries(guide.highlight.declarations)
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(' ; ');
-    paragraph(`Classe .speed-highlight, sur un ou deux mots de chaque titre 1 : ${css}.`, 7, muted);
-  }
+  ensure(40);
+  const sample = 'Mot surligné';
+  pdf.rect(MARGIN - 3, y + 9, pdf.width(sample, 16, 800) + 6, 9, { fill: accent });
+  pdf.text(MARGIN, y, sample, { size: 16, weight: 800, color: text });
+  y += 24;
+  const css = Object.entries(guide.highlight)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join(' ; ');
+  paragraph(`Classe .speed-highlight, sur un ou deux mots de chaque titre 1 : ${css}.`, 7, muted);
 
   // Spacing and radii
   heading('Espacements');
   for (const s of guide.spacing) {
     ensure(18);
-    pdf.rect(MARGIN, y + 1, Math.max(1, s.px ?? 0), 10, { fill: primary });
-    label(MARGIN + 60, y + 2, `${s.name} · ${s.value} · ${s.px ?? '-'} px`, 8);
+    pdf.rect(MARGIN, y + 1, Math.max(1, s.px), 10, { fill: primary });
+    label(MARGIN + 60, y + 2, `${s.name} · ${s.value} · ${s.px} px`, 8);
     y += 18;
   }
   heading('Arrondis');
   ensure(90);
   guide.radii.forEach((r, i) => {
     const x = MARGIN + i * 170;
-    pdf.rect(x, y, 120, 60, { fill: tint, stroke: tintBorder, radius: r.px ?? 0 });
+    pdf.rect(x, y, 120, 60, { fill: tint, stroke: tintBorder, radius: r.px });
     label(x, y + 66, `${r.name} · ${r.value}`, 8, true);
     pdf.wrap(r.label, 160, 7).forEach((line, j) => label(x, y + 77 + j * 9, line, 7, false, muted));
   });
   y += 100;
 
-  heading('Ombres, effets et autres tokens');
-  for (const t of [...guide.shadows, ...guide.others]) {
+  heading('Ombres et effets');
+  for (const t of guide.shadows) {
     ensure(22);
     label(MARGIN, y, t.name, 8, true);
-    paragraph(t.value.replace(/\s+/g, ' '), 7, muted, MARGIN + 150);
+    paragraph(t.value, 7, muted, MARGIN + 150);
     y += 6;
   }
 
@@ -235,7 +232,7 @@ export function styleGuidePdf(guide: StyleGuide, fonts: PdfFonts = {}): Uint8Arr
   for (let i = 1; i <= pdf.pageCount; i++) {
     pdf.onPage(i, () => {
       pdf.rect(MARGIN, PAGE_HEIGHT - 34, CONTENT_WIDTH, 0.5, { fill: border });
-      pdf.text(MARGIN, PAGE_HEIGHT - 28, `Charte graphique Speedernet · ${date}`, {
+      pdf.text(MARGIN, PAGE_HEIGHT - 28, `Charte graphique Speedernet · version ${guide.version}`, {
         size: 7,
         color: muted,
       });

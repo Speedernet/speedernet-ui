@@ -13,7 +13,10 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "preserve",
+    // The brand package imports its files with their .ts extension: Node runs them as they are.
+    "rewriteRelativeImportExtensions": true,
     "paths": {
+      "@speedernet/brand": ["./projects/brand/src/index.ts"],
       "@speedernet/ui": ["./projects/ui/src/public-api.ts"]
     }
   },
@@ -24,6 +27,9 @@
   },
   "files": [],
   "references": [
+    {
+      "path": "./projects/brand/tsconfig.json"
+    },
     {
       "path": "./projects/ui/tsconfig.lib.json"
     },
